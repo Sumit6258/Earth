@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { WGS84_A, geodeticToEcef, ecefToThree, geodeticNormal } from '../../geo/ecef';
 import { sunDirectionEcef, subsolarPoint } from '../../geo/sky';
 import { interpolateRig, rigToOrbit, type CameraRig } from '../shared/rig';
+import { RAMP } from '../../data/ramp';
 import earthVert from './shaders/earth.vert.glsl?raw';
 import surfaceFrag from './shaders/surface.frag.glsl?raw';
 import atmosphereCore from './shaders/atmosphere.glsl?raw';
@@ -61,6 +62,8 @@ export class EarthStage {
   private map: THREE.Texture | null = null;
   private nightMap: THREE.Texture | null = null;
   private cloudMap: THREE.Texture | null = null;
+  private tempTex: THREE.DataTexture | null = null;
+  private tempTarget = 0;
   private cloudMat: THREE.ShaderMaterial | null = null;
   private clouds: THREE.Mesh | null = null;
   private stars!: THREE.Points;
@@ -78,7 +81,7 @@ export class EarthStage {
     this.renderer.debug.onShaderError = () => { this.shaderErrors++; console.error('EarthStage: a shader failed to compile'); };
 
     this.geometry = buildEarthGeometry(opts.lonSeg, opts.latSeg);
-    const uniforms = { dayMap: { value: null as THREE.Texture | null }, nightMap: { value: null as THREE.Texture | null }, hasNight: { value: 0 }, sunDir: { value: this.sun } };
+    const uniforms = { dayMap: { value: null as THREE.Texture | null }, nightMap: { value: null as THREE.Texture | null }, hasNight: { value: 0 }, sunDir: { value: this.sun }, tempMap: { value: null as THREE.Texture | null }, tempOn: { value: 0 }, rampColor: { value: RAMP.map(([, hex]) => new THREE.Color(hex)) } };
     this.surface = new THREE.ShaderMaterial({ name: 'surface-day-night', uniforms, vertexShader: VERT, fragmentShader: SURFACE_FRAG });
     this.atmoMat = new THREE.ShaderMaterial({
       name: 'atmosphere-scattering', defines: { VS: opts.atmoView, LS: opts.atmoLight },
@@ -116,6 +119,20 @@ export class EarthStage {
     this.surface.uniforms.hasNight.value = 1;
     this.nightMap?.dispose();
     this.nightMap = tex;
+  }
+
+  /** Show one year of the NASA temperature analysis on the globe (one byte per cell, 0 = no data), or fade it out with null. */
+  setTemperature(frame: Uint8Array | null, w = 180, h = 90) {
+    if (!frame) { this.tempTarget = 0; return; }
+    if (!this.tempTex) {
+      const t = new THREE.DataTexture(new Uint8Array(w * h), w, h, THREE.RedFormat, THREE.UnsignedByteType);
+      t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.unpackAlignment = 1; t.colorSpace = THREE.NoColorSpace;
+      this.surface.uniforms.tempMap.value = t;
+      this.tempTex = t;
+    }
+    (this.tempTex.image as { data: Uint8Array }).data.set(frame);
+    this.tempTex.needsUpdate = true;
+    this.tempTarget = 1;
   }
 
   /** Optional real, date-stamped cloud mask (alpha). Adds the cloud shell on first use. */
@@ -158,7 +175,7 @@ export class EarthStage {
 
   dispose() {
     this.stop();
-    this.map?.dispose(); this.nightMap?.dispose(); this.cloudMap?.dispose(); this.cloudMat?.dispose(); this.stars.geometry.dispose(); (this.stars.material as THREE.Material).dispose(); this.geometry.dispose(); this.surface.dispose(); this.atmoMat.dispose(); this.renderer.dispose();
+    this.map?.dispose(); this.nightMap?.dispose(); this.cloudMap?.dispose(); this.cloudMat?.dispose(); this.tempTex?.dispose(); this.stars.geometry.dispose(); (this.stars.material as THREE.Material).dispose(); this.geometry.dispose(); this.surface.dispose(); this.atmoMat.dispose(); this.renderer.dispose();
     this.disposed = true;
   }
 
@@ -172,6 +189,7 @@ export class EarthStage {
   }
 
   private tick = () => {
+    this.surface.uniforms.tempOn.value += (this.tempTarget - this.surface.uniforms.tempOn.value) * 0.12;
     const sim = this.simDate();
     const s = ecefToThree(sunDirectionEcef(sim));
     if (this.clouds) this.clouds.rotation.y = -((sim.getTime() - this.baseMs) / 1000) * 1.5e-6; // illustrative drift against the ground

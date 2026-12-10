@@ -12,3 +12,5 @@ public/textures/
 public/data/manifest.json
 .cache/
 public/cesium/
+public/data/co2-mlo.json
+public/data/gistemp-annual.*

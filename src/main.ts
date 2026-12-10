@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { EarthStage } from './render/three/EarthStage';
 import { subsolarPoint } from './geo/sky';
 import { fromQuery } from './app/deeplink';
-import { initCo2 } from './ui/co2-panel';
+import { initDataPanels } from './ui/data-panels';
 import { cesiumHref, clampThreeAlt } from './app/links';
 
 type Tier = 'high' | 'balanced' | 'performance';
@@ -26,6 +26,7 @@ const tier: Tier = asked === 'high' || asked === 'balanced' || asked === 'perfor
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 let stage: EarthStage | null = null;
+let lastTemp: Uint8Array | null = null; // a frame that arrived before the stage existed
 let resolveReady!: () => void;
 const ready = new Promise<void>((r) => { resolveReady = r; });
 
@@ -79,11 +80,12 @@ async function boot() {
   const mf = await loadManifest().catch(() => ({ textures: [] }) as Manifest);
   const manifest = mf.textures;
   fillTable(manifest, mf.datasets);
-  void initCo2(mf);
+  void initDataPanels(mf, { onTemperatureFrame: (f) => { lastTemp = f; stage?.setTemperature(f); } });
   if (!hasWebGL2()) return showFallback('This browser cannot run WebGL 2, so the 3D globe is unavailable. The data sources are listed below.');
   const t = TIERS[tier];
   stage = new EarthStage($<HTMLCanvasElement>('#c'), { dpr: t.dpr, lonSeg: t.lonSeg, latSeg: t.latSeg, timeRate: reduced ? 0 : TIME_RATE, atmoView: t.atmoView, atmoLight: t.atmoLight });
   if (shared.lat !== undefined && shared.lon !== undefined && shared.alt !== undefined) stage.setRig({ lon: shared.lon, lat: shared.lat, alt: clampThreeAlt(shared.alt) });
+  if (lastTemp) stage.setTemperature(lastTemp);
   startLinks();
   const loader = new THREE.TextureLoader();
   let first = true;

@@ -25,12 +25,27 @@
     details { pointer-events: auto; position: fixed; right: clamp(16px, 3vw, 40px); bottom: clamp(16px, 3vw, 40px); max-width: min(92vw, 720px); background: #000c; padding: .5rem .75rem; font-size: 11px; }
     summary { cursor: pointer; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; }
     table { border-collapse: collapse; margin-top: .6rem; } th, td { text-align: left; padding: .2rem .8rem .2rem 0; vertical-align: top; color: #c3cace; } th { color: #9aa4ab; font-weight: 400; }
-    footer { color: #6b757c; font-size: 11px; } footer p { margin: .1rem 0; }
-    #co2 { pointer-events: auto; position: fixed; right: clamp(16px, 3vw, 40px); top: clamp(16px, 3vw, 40px); width: min(320px, 90vw); background: #000b; padding: .7rem .9rem; font-size: 11px; }
+    footer { color: #6b757c; font-size: 11px; max-width: min(44ch, 26vw); } footer p { margin: .1rem 0; }
+    #panels-toggle { display: none; position: fixed; top: 12px; right: 12px; z-index: 3; pointer-events: auto; background: #000b; border: 1px solid #ffffff30; padding: .5rem .7rem; color: #e8ebed; font: inherit; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+    #panels { position: fixed; right: clamp(16px, 3vw, 40px); top: clamp(16px, 3vw, 40px); width: min(320px, 90vw); display: flex; flex-direction: column; gap: .6rem; pointer-events: none; }
+    #panels > aside { pointer-events: auto; background: #000b; padding: .7rem .9rem; font-size: 11px; }
+    #temp h2 { margin: 0 0 .5rem; font: 300 11px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; }
+    #temp p, #temp label { margin: .3rem 0; color: #c3cace; display: block; } #temp a { color: #e8ebed; } #temp-yr { font-size: 15px; font-weight: 400; } #temp-kind { color: #9aa4ab; letter-spacing: .12em; font-size: 10px; } #temp-note { color: #e08a2e; }
+    #temp-ramp { height: 8px; margin-top: .3rem; } #temp-ticks { display: flex; justify-content: space-between; color: #9aa4ab; font-size: 10px; margin: .15rem 0 .3rem; }
+    #timeline { position: fixed; left: 50%; bottom: clamp(16px, 3vw, 40px); transform: translateX(-50%); width: min(520px, 46vw); text-align: center; pointer-events: auto; }
+    #timeline output { display: block; font: 300 clamp(34px, 4.4vw, 60px)/1 Georgia, 'Times New Roman', serif; letter-spacing: .06em; }
+    #timeline div { display: flex; align-items: center; gap: .7rem; color: #9aa4ab; font-size: 10px; } #timeline input { flex: 1; } #timeline small { color: #6b757c; font-size: 10px; letter-spacing: .08em; }
+    @media (max-width: 1100px) {
+      #panels-toggle { display: block; }
+      #panels { display: none; top: auto; bottom: 12.2rem; left: 12px; right: 12px; width: auto; max-height: 52vh; overflow: auto; }
+      #panels.open { display: flex; }
+      footer { max-width: calc(100vw - 150px); } footer article, #build, .more { display: none; }
+      #timeline { width: 92vw; bottom: 5.6rem; } #timeline small { display: none; }
+      details { bottom: .6rem; right: 12px; }
+    }
     #co2 h2 { margin: 0 0 .5rem; font: 300 11px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; }
     #co2 p { margin: .3rem 0; color: #c3cace; } #co2 a { color: #e8ebed; } #co2 svg { width: 100%; height: auto; display: block; }
     #co2 input[type=range] { width: 70%; vertical-align: middle; } #co2-yr { font-size: 15px; font-weight: 400; } #co2-kind { color: #9aa4ab; letter-spacing: .12em; font-size: 10px; } #co2-note { color: #e08a2e; }
-    @media (max-width: 720px) { #co2 { top: auto; bottom: 4.2rem; right: 12px; } }
     :focus-visible { outline: 1px solid #e8ebed; outline-offset: 3px; }
   </style>
 </head>
@@ -51,9 +66,9 @@
       <article data-testid="chapter-text">
         <p>The surface is NASA's Blue Marble imagery (shaded relief and bathymetry) from NASA GIBS, drawn on a WGS84 ellipsoid and lit by the Sun's real position for the simulated time. The atmosphere is computed, not painted. The starfield is decorative, not a star map.</p>
       </article>
-      <p><a id="zoom" data-testid="zoom" href="cesium.html" style="pointer-events:auto;color:#c3cace">Zoom into the real satellite imagery (Cesium preview) →</a></p>
+      <p><a id="zoom" data-testid="zoom" href="cesium.html" style="pointer-events:auto;color:#c3cace">Zoom into the real imagery →<span class="more"> (Cesium preview)</span></a></p>
       <p id="build" data-testid="build-info"></p>
-      <p>© 2026 Sumit Suman. All rights reserved. Privately owned project; not open source.</p>
+      <p>© 2026 Sumit Suman. All rights reserved.<span class="more"> Privately owned project; not open source.</span></p>
     </footer>
   </main>
   <details id="sources">
@@ -63,6 +78,19 @@
       <tbody id="dataset-rows"></tbody>
     </table>
   </details>
+  <button id="panels-toggle" type="button" aria-controls="panels" aria-expanded="false" data-testid="panels-toggle">Data layers</button>
+  <div id="panels">
+  <aside id="temp" data-testid="temp-panel" aria-labelledby="temp-title" hidden>
+    <h2 id="temp-title">Surface temperature · NASA GISTEMP</h2>
+    <p id="temp-state" data-testid="layer-unavailable" hidden></p>
+    <div id="temp-body" hidden>
+      <label><input id="temp-on" data-testid="temp-on" type="checkbox"> Show on the globe</label>
+      <p id="temp-read"><b id="temp-yr" data-testid="observation-date"></b> <span id="temp-val"></span> <span id="temp-kind" data-testid="kind-badge" data-kind="observed">OBSERVED</span></p>
+      <p id="temp-note" data-testid="coverage-note" hidden></p>
+      <div data-testid="legend"><div id="temp-ramp"></div><div id="temp-ticks"><span id="temp-min"></span><span>0</span><span id="temp-max"></span></div><span data-testid="legend-units">annual mean temperature anomaly vs 1951–1980, °C; 2°×2° cells, no overlay where there is no data</span></div>
+      <p><a data-testid="source-link" href="https://data.giss.nasa.gov/gistemp/" rel="noopener">NASA GISS Surface Temperature Analysis (GISTEMP v4)</a></p>
+    </div>
+  </aside>
   <aside id="co2" data-testid="co2-panel" aria-labelledby="co2-title" hidden>
     <h2 id="co2-title">Atmospheric CO₂ · Mauna Loa</h2>
     <p id="co2-state" data-testid="layer-unavailable" hidden></p>
@@ -71,13 +99,18 @@
         <path id="co2-line" fill="none" stroke="#c3cace" stroke-width="1"/>
         <circle id="co2-dot" r="2.5" fill="#e08a2e" visibility="hidden"/>
       </svg>
-      <label>Year <input id="co2-year" data-testid="co2-year" type="range" step="1" aria-label="Year"></label>
       <p id="co2-read"><b id="co2-yr" data-testid="observation-date"></b> <span id="co2-val"></span> <span id="co2-kind" data-testid="kind-badge" data-kind="observed">OBSERVED</span></p>
       <p id="co2-note" data-testid="coverage-note" hidden></p>
       <p data-testid="legend"><span data-testid="legend-units">parts per million (ppm), dry-air mole fraction; annual mean</span></p>
       <p><a data-testid="source-link" href="https://gml.noaa.gov/ccgg/trends/" rel="noopener">NOAA Global Monitoring Laboratory</a> · measured at 3,397 m on Mauna Loa, Hawaii</p>
     </div>
   </aside>
+  </div>
+  <nav id="timeline" data-testid="timeline" aria-label="Year" hidden>
+    <output id="timeline-year" data-testid="timeline-year" for="timeline-slider"></output>
+    <div><span id="timeline-min"></span><input id="timeline-slider" data-testid="timeline-slider" type="range" step="1" aria-label="Year"><span id="timeline-max"></span></div>
+    <small>Observations only. Nothing on this timeline is a projection.</small>
+  </nav>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

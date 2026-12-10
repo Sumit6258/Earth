@@ -1,0 +1,2 @@
+export interface NcVar { name: string; dimids: number[]; attrs: Record<string, unknown>; type: number; vsize: number; begin: number; record: boolean }
+export function readClassic(buf: Buffer): { version: number; dims: { name: string; len: number }[]; gatts: Record<string, unknown>; vars: Record<string, NcVar>; numrecs: number; read(name: string): Int8Array | Int16Array | Int32Array | Float32Array | Float64Array; attr(name: string, key: string): unknown };
