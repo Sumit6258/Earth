@@ -7,7 +7,7 @@ const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)
 export interface TemperatureHooks { onFrame(frame: Uint8Array | null): void }
 
 /** NASA GISTEMP as a map on the globe, driven by the shared year. Returns the covered year range, or null if unavailable. */
-export async function initTemperature(mf: ManifestLike, time: TimeStore, hooks: TemperatureHooks): Promise<[number, number] | null> {
+export async function initTemperature(mf: ManifestLike, time: TimeStore, hooks: TemperatureHooks): Promise<{ range: [number, number]; data: Gistemp } | null> {
   const panel = $('#temp'), state = $('#temp-state'), body = $('#temp-body');
   panel.hidden = false;
   const fail = (why: string) => { state.hidden = false; state.textContent = `Temporarily unavailable (${why}).`; return null; };
@@ -41,5 +41,5 @@ export async function initTemperature(mf: ManifestLike, time: TimeStore, hooks: 
   };
   time.subscribe(render);
   box.addEventListener('change', () => render(time.year));
-  return [ys[0], ys[ys.length - 1]];
+  return { range: [ys[0], ys[ys.length - 1]], data: g };
 }

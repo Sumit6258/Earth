@@ -4,6 +4,7 @@ import { subsolarPoint } from './geo/sky';
 import { fromQuery } from './app/deeplink';
 import { initDataPanels } from './ui/data-panels';
 import { cesiumHref, clampThreeAlt } from './app/links';
+import { initStory } from './story';
 
 type Tier = 'high' | 'balanced' | 'performance';
 const TIERS: Record<Tier, { tex: string[]; dpr: number; lonSeg: number; latSeg: number; atmoView: number; atmoLight: number }> = {
@@ -27,6 +28,7 @@ const tier: Tier = asked === 'high' || asked === 'balanced' || asked === 'perfor
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 let stage: EarthStage | null = null;
 let lastTemp: Uint8Array | null = null; // a frame that arrived before the stage existed
+let storyApi: Awaited<ReturnType<typeof initStory>> = null;
 let resolveReady!: () => void;
 const ready = new Promise<void>((r) => { resolveReady = r; });
 
@@ -37,6 +39,7 @@ if (params.get('test') === '1') {
     ready,
     stage: () => ({ active: 'three', opacity: { three: 1, cesium: 0 }, three: stage ? stage.stats() : emptyStats, cesium: { running: false, frames: 0, tilesLoaded: false, ellipsoid: '', imagery: [] } }),
     rig: () => stage?.rig(),
+    story: () => (storyApi ? { chapter: storyApi.controller.chapterId, progress: storyApi.controller.progress, mode: document.documentElement.dataset.mode, ...storyApi.stats() } : undefined),
     quality: () => tier,
     motion: () => ({ reduced, autoRotateRate: reduced ? 0 : TIME_RATE, maxTransitionMs: reduced ? 0 : 1500 }),
   };
@@ -70,6 +73,7 @@ function fillTable(rows: TextureEntry[], datasets: DatasetEntry[] = []) {
 }
 
 function showFallback(reason: string) {
+  document.documentElement.dataset.mode = 'explore'; // without WebGL there is no story to scroll through; show the data instead
   $('#nogl-fallback').hidden = false;
   $<HTMLDetailsElement>('#sources').open = true;
   $('#status').textContent = reason;
@@ -80,13 +84,16 @@ async function boot() {
   const mf = await loadManifest().catch(() => ({ textures: [] }) as Manifest);
   const manifest = mf.textures;
   fillTable(manifest, mf.datasets);
-  void initDataPanels(mf, { onTemperatureFrame: (f) => { lastTemp = f; stage?.setTemperature(f); } });
+  const panels = initDataPanels(mf, { onTemperatureFrame: (f) => { lastTemp = f; stage?.setTemperature(f); } });
   if (!hasWebGL2()) return showFallback('This browser cannot run WebGL 2, so the 3D globe is unavailable. The data sources are listed below.');
   const t = TIERS[tier];
   stage = new EarthStage($<HTMLCanvasElement>('#c'), { dpr: t.dpr, lonSeg: t.lonSeg, latSeg: t.latSeg, timeRate: reduced ? 0 : TIME_RATE, atmoView: t.atmoView, atmoLight: t.atmoLight });
   if (shared.lat !== undefined && shared.lon !== undefined && shared.alt !== undefined) stage.setRig({ lon: shared.lon, lat: shared.lat, alt: clampThreeAlt(shared.alt) });
   if (lastTemp) stage.setTemperature(lastTemp);
   startLinks();
+  const dp = await panels;
+  if (shared.lat !== undefined) document.documentElement.dataset.mode = 'explore'; // arriving from the Cesium page: keep exactly the view they left
+  storyApi = await initStory({ time: dp.time, setRig: (r) => stage?.setRig(r), gistemp: dp.gistemp, co2: dp.co2, engine: params.get('engine') === 'native' ? 'native' : 'gsap', reduced });
   const loader = new THREE.TextureLoader();
   let first = true;
   for (const size of t.tex) {
@@ -123,6 +130,8 @@ async function loadClouds(t: (typeof TIERS)[Tier], manifest: TextureEntry[]) {
 function startLinks() {
   const zoom = $<HTMLAnchorElement>('#zoom'), explore = $<HTMLButtonElement>('#explore');
   explore.addEventListener('click', () => {
+    const next = document.querySelector<HTMLElement>('#story [data-chapter="warming-world"]');
+    if (document.documentElement.dataset.mode === 'story' && next) { next.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); return; }
     const r = stage?.rig();
     if (stage && r) stage.flyTo({ ...r, alt: 3_500_000 }, reduced ? 1 : 2400);
   });

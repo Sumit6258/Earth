@@ -12,11 +12,11 @@
 | R2b | Non-WebGL fallback keeps content and data readable | M1 | AC-04 | NOT STARTED | | | |
 | R3 | CesiumJS: actual interactive geographic globe | M2 | AC-05, AC-06 | NOT STARTED | | | |
 | R4 | NASA imagery: at least one real satellite layer displayed | M2, M4 | AC-05, AC-09 | NOT STARTED | | | |
-| R5 | GSAP: actual implemented animation timelines | M5 | AC-11 | NOT STARTED | | | |
-| R6 | ScrollTrigger: at least three working scroll-controlled scenes | M5 | AC-11 | NOT STARTED | | | |
+| R5 | GSAP: actual implemented animation timelines | M5 | AC-11 | CODE COMPLETE, NOT YET RUN IN CI | `src/story/gsap-adapter.ts` | | One scrubbed GSAP timeline per chapter (text in/out) plus a master scrubbed trigger. The GSAP code path has never executed in my sandbox (no npm); S-05 fails in CI unless engine is gsap |
+| R6 | ScrollTrigger: at least three working scroll-controlled scenes | M5 | AC-11 | CODE COMPLETE, NOT YET RUN IN CI | `tests/spike/cesium.spec.ts` S-05 | | Four chapters. S-05 requires at least 3 scrubbed ScrollTrigger scenes. The same controller was exercised with native scrolling in a real browser here (S-05 and S-06 passed on desktop and mobile) |
 | R7 | Visual identity: entire interface redesigned | M1–M6 | *human review of screenshot pack* | NOT STARTED | `docs/evidence/M*/` | | *human* |
-| R8 | Time experience changes meaningful dated visual data | M4 | AC-09 | NOT STARTED | | | |
-| R9 | Environmental layers: real data with source attribution | M3 | AC-07 (×6), AC-08 | NOT STARTED | | | |
+| R8 | Time experience changes meaningful dated visual data | M4 | AC-09 | PARTIAL | L-01, L-02 | | One shared year drives the CO2 and temperature layers. Dated imagery in the time machine is not built yet |
+| R9 | Environmental layers: real data with source attribution | M3 | AC-07 (×6), AC-08 | PARTIAL: 2 of 6 layers | L-01, L-02, L-03 | | CO2 (NOAA) and surface temperature (NASA GISTEMP) done. Fires, forest loss, sea surface temperature, sea ice remain |
 | R10 | Future scenarios: scientifically grounded and labelled | M4 | AC-10 (×3) | NOT STARTED | | | |
 | R11 | Sharing: working deep links and social metadata | M5 | AC-12, AC-13 | NOT STARTED | | | |
 | R12 | Responsive, fast, accessible on desktop and mobile | M6 | AC-14, AC-15, AC-16 | NOT STARTED | | | |

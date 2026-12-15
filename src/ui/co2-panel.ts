@@ -4,7 +4,7 @@ import type { TimeStore } from '../app/time';
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
 /** First real data layer: the NOAA Mauna Loa CO2 record, with units, source and honest limits. */
-export async function initCo2(mf: ManifestLike, time: TimeStore): Promise<[number, number] | null> {
+export async function initCo2(mf: ManifestLike, time: TimeStore): Promise<{ range: [number, number]; data: Co2Data } | null> {
   $('#co2').hidden = false;
   const state = $('#co2-state'), body = $('#co2-body');
   const fail = (why: string) => { state.hidden = false; state.textContent = `Temporarily unavailable (${why}).`; return null; };
@@ -30,5 +30,5 @@ export async function initCo2(mf: ManifestLike, time: TimeStore): Promise<[numbe
     }
   };
   time.subscribe(render);
-  return [first, last];
+  return { range: [first, last], data };
 }

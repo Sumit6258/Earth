@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mode="story">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,8 +9,12 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23e8ebed' stroke-width='2'/%3E%3Cpath d='M16 5a11 11 0 0 1 0 22z' fill='%23e8ebed'/%3E%3C/svg%3E">
   <style>
     :root { color-scheme: dark; }
-    html, body { height: 100%; margin: 0; background: #000; color: #e8ebed; font: 300 13px/1.6 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
-    #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    html, body { margin: 0; background: #000; color: #e8ebed; font: 300 13px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+    [hidden] { display: none !important; }
+    html[data-mode=story] { overflow-y: auto; }
+    html[data-mode=explore], html[data-mode=explore] body { height: 100%; overflow: hidden; }
+    #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    html[data-mode=explore] #c { cursor: grab; } html[data-mode=story] #c { pointer-events: none; }
     main { position: fixed; inset: 0; pointer-events: none; display: grid; grid-template-rows: auto 1fr auto; padding: clamp(16px, 3vw, 40px); box-sizing: border-box; }
     header { grid-row: 1; } #nogl-fallback { grid-row: 2; } footer { grid-row: 3; align-self: end; }
     h1 { margin: 0; font: 300 clamp(18px, 2.4vw, 30px)/1 Georgia, 'Times New Roman', serif; letter-spacing: .5em; }
@@ -47,9 +51,49 @@
     #co2 p { margin: .3rem 0; color: #c3cace; } #co2 a { color: #e8ebed; } #co2 svg { width: 100%; height: auto; display: block; }
     #co2 input[type=range] { width: 70%; vertical-align: middle; } #co2-yr { font-size: 15px; font-weight: 400; } #co2-kind { color: #9aa4ab; letter-spacing: .12em; font-size: 10px; } #co2-note { color: #e08a2e; }
     :focus-visible { outline: 1px solid #e8ebed; outline-offset: 3px; }
+
+    /* ---- the scroll story: tall chapters over a fixed globe; text in a sticky frame; nothing hijacks the scroll ---- */
+    #story { position: relative; z-index: 1; pointer-events: none; }
+    .chapter { height: var(--len, 300vh); }
+    .stick { position: sticky; top: 0; height: 100vh; display: flex; align-items: flex-end; justify-content: flex-start; padding: clamp(24px, 6vw, 96px); box-sizing: border-box; }
+    .stick > div { max-width: 34ch; }
+    .chapter h2 { margin: 0 0 .8rem; font: 300 clamp(28px, 4vw, 54px)/1.05 Georgia, 'Times New Roman', serif; letter-spacing: .02em; }
+    .chapter p { margin: 0 0 .7rem; color: #c3cace; font-size: 13px; }
+    .chapter .line { color: #e8ebed; min-height: 5.5em; }
+    .cue { color: #9aa4ab; letter-spacing: .3em; font-size: 11px; text-transform: uppercase; }
+    #chapter-1 .stick { justify-content: center; }
+    .chapter[data-ending] .stick { justify-content: center; padding-bottom: 14vh; }
+    .stick > .ending { max-width: none; text-align: center; opacity: 0; transition: opacity 2.6s ease; text-shadow: 0 0 24px #000, 0 0 6px #000; }
+    .ending p { margin: 0; color: #fff; font: 300 clamp(30px, 5vw, 68px)/1.1 Georgia, 'Times New Roman', serif; letter-spacing: .02em; }
+    .ending small { display: block; margin-top: 1rem; color: #c3cace; font-size: 13px; letter-spacing: .16em; }
+    body[data-reveal=on] .ending { opacity: 1; }
+    #chapter-rail { position: fixed; left: clamp(16px, 3vw, 40px); top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
+    #chapter-rail button { pointer-events: auto; background: none; border: 0; padding: .25rem 0; color: #6b757c; font: inherit; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; text-align: left; cursor: pointer; }
+    #chapter-rail button[aria-current=true] { color: #e8ebed; } #chapter-rail button:hover { color: #c3cace; }
+    #mode-toggle { position: fixed; right: clamp(16px, 3vw, 40px); bottom: calc(clamp(16px, 3vw, 40px) + 2.6rem); z-index: 3; pointer-events: auto; background: none; border: 1px solid #ffffff30; padding: .4rem .7rem; color: #c3cace; font: inherit; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+    html[data-mode=explore] #story, html[data-mode=explore] #chapter-rail { display: none; }
+    /* instruments: the data panels appear only in the chapter that is about them */
+    html[data-mode=story] #panels, html[data-mode=story] #panels-toggle, html[data-mode=story] #timeline { display: none; }
+    html[data-mode=story] body[data-chapter=warming-world] #panels, html[data-mode=story] body[data-chapter=the-air] #panels { display: flex; }
+    html[data-mode=story] body[data-chapter=warming-world] #co2, html[data-mode=story] body[data-chapter=the-air] #temp { display: none; }
+    html[data-mode=story] body[data-chapter=warming-world] #timeline, html[data-mode=story] body[data-chapter=the-air] #timeline { display: block; }
+    html[data-mode=story] #timeline div, html[data-mode=story] #timeline small, html[data-mode=story] #temp label { display: none; }
+    html[data-mode=story] #timeline { pointer-events: none; }
+    /* the opening's text belongs to the first chapter; the notice line stays */
+    header, footer article, #build, #zoom-row { transition: opacity .6s ease; }
+    html[data-mode=story] body:not([data-chapter=living-planet]) header { opacity: 0; visibility: hidden; }
+    html[data-mode=story] body:not([data-chapter=living-planet]) footer article, html[data-mode=story] body:not([data-chapter=living-planet]) #build, html[data-mode=story] body:not([data-chapter=living-planet]) #zoom-row { display: none; }
+    html[data-mode=story] body[data-chapter=a-choice] details, html[data-mode=story] body[data-chapter=a-choice] #mode-toggle { opacity: .45; }
+    @media (max-width: 1100px) {
+      #chapter-rail { display: none; }
+      #mode-toggle { bottom: 3.2rem; right: 12px; }
+      .stick { padding-bottom: 12rem; }
+      html[data-mode=story] #panels { top: 12px; bottom: auto; left: 12px; right: 12px; max-height: 40vh; }
+      .chapter[data-ending] .stick { padding-bottom: 14vh; }
+    }
   </style>
 </head>
-<body>
+<body data-chapter="living-planet" data-reveal="off">
   <canvas id="c" role="img" aria-label="Interactive 3D Earth. Drag to rotate, scroll to zoom."></canvas>
   <main>
     <header>
@@ -66,11 +110,35 @@
       <article data-testid="chapter-text">
         <p>The surface is NASA's Blue Marble imagery (shaded relief and bathymetry) from NASA GIBS, drawn on a WGS84 ellipsoid and lit by the Sun's real position for the simulated time. The atmosphere is computed, not painted. The starfield is decorative, not a star map.</p>
       </article>
-      <p><a id="zoom" data-testid="zoom" href="cesium.html" style="pointer-events:auto;color:#c3cace">Zoom into the real imagery →<span class="more"> (Cesium preview)</span></a></p>
+      <p id="zoom-row"><a id="zoom" data-testid="zoom" href="cesium.html" style="pointer-events:auto;color:#c3cace">Zoom into the real imagery →<span class="more"> (Cesium preview)</span></a></p>
       <p id="build" data-testid="build-info"></p>
       <p>© 2026 Sumit Suman. All rights reserved.<span class="more"> Privately owned project; not open source.</span></p>
     </footer>
   </main>
+  <div id="story" data-testid="story">
+    <section class="chapter" id="chapter-1" data-chapter="living-planet" data-title="The planet" data-cam-lon="20" data-cam-lat="15" data-cam-alt="14000000" style="--len: 130vh">
+      <div class="stick"><div class="cue">Scroll to begin ↓</div></div>
+    </section>
+    <section class="chapter" data-chapter="warming-world" data-title="A warming world" data-cam-lon="20" data-cam-lat="20" data-cam-alt="9500000" data-years="temperature" data-layer="temperature" style="--len: 520vh">
+      <div class="stick"><div>
+        <h2>A warming world</h2>
+        <p>NASA turns weather-station and ocean measurements into a map for every year since 1880. Blue is cooler than the 1951–1980 average, red is warmer. Where there is no colour, there is no data.</p>
+        <p class="line" data-story-line></p>
+      </div></div>
+    </section>
+    <section class="chapter" data-chapter="the-air" data-title="The air" data-cam-lon="-155.58" data-cam-lat="19.54" data-cam-alt="2600000" data-years="co2" style="--len: 420vh">
+      <div class="stick"><div>
+        <h2>The air</h2>
+        <p>Since 1958 an observatory 3,397 m up Mauna Loa, in Hawaii, has measured the carbon dioxide in the air. This is that record.</p>
+        <p class="line" data-story-line></p>
+      </div></div>
+    </section>
+    <section class="chapter" data-chapter="a-choice" data-title="A choice" data-cam-lon="20" data-cam-lat="15" data-cam-alt="14000000" data-ending style="--len: 260vh">
+      <div class="stick"><div class="ending"><p>There is no Planet B.</p><small>The future is still ours to shape.</small></div></div>
+    </section>
+  </div>
+  <nav id="chapter-rail" aria-label="Chapters" data-testid="chapter-rail" hidden></nav>
+  <button id="mode-toggle" type="button" data-testid="mode-toggle">Explore freely</button>
   <details id="sources">
     <summary>Data sources</summary>
     <table data-testid="dataset-table">

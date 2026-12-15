@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "cesium": "1.147.0",
+    "gsap": "3.13.0",
     "three": "0.187.0"
   },
   "devDependencies": {

@@ -50,16 +50,27 @@ test('S-03 the date control requests exactly that day of MODIS imagery @M2', asy
   expect(gate.errors()).toEqual([]);
 });
 
-test('S-04 Explore flies the camera in and the Cesium link carries that exact view @M2', async ({ page }) => {
-  const gate = attachGates(page);
+type Rig = { lon: number; lat: number; alt: number };
+type Story = { chapter: string; progress: number; mode: string; engine: string; triggers: number; scrubbed: number };
+const hook = (page: import('@playwright/test').Page) => ({
+  story: () => page.evaluate(() => (window as unknown as { __EARTH__: { story(): unknown } }).__EARTH__.story() as Story),
+  rig: () => page.evaluate(() => (window as unknown as { __EARTH__: { rig(): unknown } }).__EARTH__.rig() as Rig),
+});
+async function openStory(page: import('@playwright/test').Page) {
   await page.goto('/?test=1&q=performance', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!(window as unknown as { __EARTH__?: unknown }).__EARTH__, null, { timeout: 60_000 });
   await page.evaluate(() => (window as unknown as { __EARTH__: { ready: Promise<void> } }).__EARTH__.ready);
-  const before = await page.evaluate(() => (window as unknown as { __EARTH__: { rig(): { alt: number } } }).__EARTH__.rig().alt);
+  await expect.poll(async () => (await hook(page).story())?.chapter, { timeout: 30_000 }).toBe('living-planet');
+}
+
+test('S-04 Explore begins the story, and the Cesium link carries the exact current view @M2', async ({ page }) => {
+  const gate = attachGates(page);
+  await openStory(page);
   await page.getByTestId('explore').click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __EARTH__: { rig(): { alt: number } } }).__EARTH__.rig().alt), { timeout: 30_000 }).toBeLessThan(3_600_000);
-  expect(before).toBeGreaterThan(10_000_000);
-  await expect.poll(async () => Number(new URL((await page.getByTestId('zoom').getAttribute('href'))!, 'http://x/').searchParams.get('alt')), { timeout: 10_000 }).toBeLessThan(3_700_000);
+  await expect.poll(async () => (await hook(page).story()).chapter, { timeout: 30_000 }).toBe('warming-world');
+  await expect.poll(async () => (await hook(page).rig()).alt, { timeout: 30_000 }).toBeLessThan(9_700_000);   // flown in from the opening view (14,000 km) to the chapter's
+  const r = await hook(page).rig();
+  await expect.poll(async () => Number(new URL((await page.getByTestId('zoom').getAttribute('href'))!, 'http://x/').searchParams.get('alt')), { timeout: 10_000 }).toBeGreaterThan(r.alt * 0.97);
   const u = new URL((await page.getByTestId('zoom').getAttribute('href'))!, 'http://x/');
   expect(u.pathname.endsWith('cesium.html')).toBe(true);
   expect(u.searchParams.get('view')).toBe('cesium');
@@ -67,8 +78,80 @@ test('S-04 Explore flies the camera in and the Cesium link carries that exact vi
   expect(gate.errors()).toEqual([]);
 });
 
-/** Narrow screens keep the data panels behind a button; open it when it is there. */
+test('S-05 scrolling plays the story: the camera flies between chapters, the record plays year by year, the ending appears, nothing is hijacked @M2', async ({ page }, info) => {
+  const gate = attachGates(page);
+  await openStory(page);
+  const st0 = await hook(page).story();
+  if (process.env.STORY_ENGINE === 'native') expect(st0.engine).toBe('native');
+  else { expect(st0.engine, 'GSAP must be running the story').toBe('gsap'); expect(st0.scrubbed, 'at least three scrubbed ScrollTrigger scenes').toBeGreaterThanOrEqual(3); }
+  await page.evaluate(() => { (window as unknown as { __prevented: number }).__prevented = 0; addEventListener('wheel', (e) => { if (e.defaultPrevented) (window as unknown as { __prevented: number }).__prevented++; }, { passive: true }); });
+  const alt0 = (await hook(page).rig()).alt;
+  const seen: string[] = [], years: number[] = [];
+  let checkedAir = false, checkedTemp = false;
+  for (let k = 0; k < 900; k++) {
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(35);
+    const s = await hook(page).story();
+    if (seen.at(-1) !== s.chapter) { seen.push(s.chapter); await shot(page, info, `S-05-${s.chapter}`); }
+    if (s.chapter === 'warming-world') {
+      const y = Number(await page.getByTestId('timeline-year').textContent());
+      if (years.at(-1) !== y) years.push(y);
+      if (!checkedTemp && s.progress > 0.45) {
+        checkedTemp = true;
+        const tp = page.getByTestId('temp-panel');
+        await expect(tp).toHaveAttribute('data-frame-year', String(y));   // the globe is being handed this year's map
+        expect(Number(await tp.getAttribute('data-frame-cells'))).toBeGreaterThan(1000);
+      }
+    }
+    if (s.chapter === 'the-air' && !checkedAir && s.progress > 0.5) {
+      checkedAir = true;
+      const r = await hook(page).rig();
+      expect(Math.abs(r.lon - -155.58)).toBeLessThan(0.5); expect(Math.abs(r.lat - 19.54)).toBeLessThan(0.5); expect(r.alt).toBeLessThan(2_700_000);
+      await expect(page.locator('#story section[data-chapter="the-air"] [data-story-line]')).toContainText(/ppm at Mauna Loa/);
+    }
+    if (s.chapter === 'a-choice' && s.progress > 0.6) break;
+  }
+  expect(seen).toEqual(['living-planet', 'warming-world', 'the-air', 'a-choice']);
+  expect(checkedTemp && checkedAir).toBe(true);
+  expect(years.length, 'the year must actually play through the record').toBeGreaterThan(15);
+  expect(years[0], 'the record starts at its first year').toBeLessThan(1900);
+  expect(years[years.length - 1], 'and runs to its last').toBeGreaterThan(2015);
+  expect(years.every((y, i) => i === 0 || y >= years[i - 1]), 'years only ever go forward while scrolling down').toBe(true);
+  await page.waitForTimeout(3000); // the ending fades in
+  await expect(page.locator('.ending')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.ending')).toContainText('There is no Planet B.');
+  await expect(page.locator('.ending')).toContainText('The future is still ours to shape.');
+  const end = await hook(page).rig();
+  expect(end.alt, 'the story ends on the whole Earth').toBeGreaterThan(alt0 * 0.97);
+  expect(await page.evaluate(() => (window as unknown as { __prevented: number }).__prevented), 'no wheel event may be cancelled: the scroll is the visitor\'s').toBe(0);
+  await shot(page, info, 'S-05-ending');
+  expect(gate.errors()).toEqual([]);
+});
+
+test('S-06 the chapter rail jumps, and free exploration hands the camera back and forth @M2', async ({ page }) => {
+  const gate = attachGates(page);
+  await openStory(page);
+  const narrow = (page.viewportSize()?.width ?? 1200) <= 1100;
+  if (!narrow) {
+    await page.locator('[data-nav="the-air"]').click();
+    await expect.poll(async () => (await hook(page).story()).chapter, { timeout: 30_000 }).toBe('the-air');
+    await expect(page.locator('[data-nav="the-air"]')).toHaveAttribute('aria-current', 'true');
+  } else await page.evaluate(() => document.querySelector('[data-chapter="the-air"]')!.scrollIntoView());
+  await expect.poll(async () => (await hook(page).story()).chapter, { timeout: 30_000 }).toBe('the-air');
+  await page.getByTestId('mode-toggle').click();
+  expect((await hook(page).story()).mode).toBe('explore');
+  await expect(page.getByTestId('story')).toBeHidden();
+  await expect(page.getByTestId('timeline-slider')).toBeAttached();
+  await page.getByTestId('mode-toggle').click();
+  expect((await hook(page).story()).mode).toBe('story');
+  await expect.poll(async () => (await hook(page).story()).chapter, { timeout: 10_000 }).toBe('the-air');
+  expect(gate.errors()).toEqual([]);
+});
+
+/** The data panels belong to free exploration (the story shows each one only in its own chapter), so enter it; narrow screens also keep them behind a button. */
 async function openPanels(page: import('@playwright/test').Page) {
+  await page.waitForFunction(() => !!(window as unknown as { __EARTH__?: { story?(): unknown } }).__EARTH__?.story?.(), null, { timeout: 60_000 });
+  if ((await page.evaluate(() => document.documentElement.dataset.mode)) === 'story') await page.getByTestId('mode-toggle').click();
   const toggle = page.getByTestId('panels-toggle');
   if (await toggle.isVisible()) await toggle.click();
 }
