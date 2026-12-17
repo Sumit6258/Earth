@@ -2,11 +2,12 @@ import type { TimeStore } from '../app/time';
 import type { CameraRig } from '../render/shared/rig';
 import type { Co2Data } from '../data/co2';
 import type { Gistemp } from '../data/gistemp';
+import type { Ar6Data } from '../data/ar6';
 import { fromQuery } from '../app/deeplink';
 import { StoryController } from './controller';
 
 export interface StoryOptions {
-  time: TimeStore; setRig(r: CameraRig): void; gistemp: Gistemp | null; co2: Co2Data | null;
+  time: TimeStore; setRig(r: CameraRig): void; gistemp: Gistemp | null; co2: Co2Data | null; ar6: Ar6Data | null; observedMax: number | null;
   engine: 'gsap' | 'native'; reduced: boolean;
 }
 
@@ -18,7 +19,7 @@ export async function initStory(o: StoryOptions) {
     const box = document.querySelector<HTMLInputElement>('#temp-on');
     if (box && box.checked !== on) { box.checked = on; box.dispatchEvent(new Event('change')); }
   };
-  const ctl = new StoryController({ sections, time: o.time, root: document.body, setRig: o.setRig, setTemperature, gistemp: o.gistemp, co2: o.co2,
+  const ctl = new StoryController({ sections, time: o.time, root: document.body, setRig: o.setRig, setTemperature, gistemp: o.gistemp, co2: o.co2, ar6: o.ar6, observedMax: o.observedMax,
     onChapter: (id) => document.querySelectorAll<HTMLElement>('#chapter-rail [data-nav]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.nav === id))) });
   const update = (y: number) => ctl.update(y);
   let engine = 'native';

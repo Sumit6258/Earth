@@ -36,6 +36,18 @@
     #temp h2 { margin: 0 0 .5rem; font: 300 11px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; }
     #temp p, #temp label { margin: .3rem 0; color: #c3cace; display: block; } #temp a { color: #e8ebed; } #temp-yr { font-size: 15px; font-weight: 400; } #temp-kind { color: #9aa4ab; letter-spacing: .12em; font-size: 10px; } #temp-note { color: #e08a2e; }
     #temp-ramp { height: 8px; margin-top: .3rem; } #temp-ticks { display: flex; justify-content: space-between; color: #9aa4ab; font-size: 10px; margin: .15rem 0 .3rem; }
+    #panels { max-height: calc(100vh - 2 * clamp(16px, 3vw, 40px) - 6rem); overflow-y: auto; scrollbar-width: thin; } /* leaves the corner for the mode button and the sources table */
+    #future h2 { margin: 0 0 .5rem; font: 300 11px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; }
+    #future p { margin: .3rem 0; color: #c3cace; } #future a { color: #e8ebed; }
+    #future-kind { color: #e08a2e; letter-spacing: .12em; font-size: 10px; border: 1px solid #e08a2e66; padding: .1rem .4rem; }
+    #future-chart { width: 100%; height: auto; display: block; margin: .4rem 0; } #future-chart text { font-family: inherit; }
+    #future-pick { border: 0; padding: 0; margin: .2rem 0; display: flex; flex-wrap: wrap; gap: .2rem .9rem; color: #c3cace; } #future-pick legend { float: none; display: block; width: 100%; color: #6b757c; padding: 0; }
+    #future-rows { list-style: none; margin: .3rem 0; padding: 0; color: #c3cace; } #future-rows li { margin: .2rem 0; opacity: .7; } #future-rows li[aria-current=true] { opacity: 1; color: #e8ebed; }
+    #future-rows i { display: inline-block; width: .7em; height: .7em; margin-right: .5em; border-radius: 50%; }
+    #future-note { color: #e08a2e; } #future-caveat { color: #6b757c; font-size: 10px; }
+    #timeline .track { position: relative; flex: 1; display: flex; align-items: center; } #timeline .track input { width: 100%; }
+    #timeline-split { position: absolute; top: 50%; width: 1px; height: 14px; background: #e08a2e; transform: translateY(-50%); pointer-events: none; }
+    #timeline[data-kind=projection] output { color: #e08a2e; } #timeline[data-kind=projection] input { accent-color: #e08a2e; } #timeline[data-kind=projection] small { color: #e08a2e; }
     #timeline { position: fixed; left: 50%; bottom: clamp(16px, 3vw, 40px); transform: translateX(-50%); width: min(520px, 46vw); text-align: center; pointer-events: auto; }
     #timeline output { display: block; font: 300 clamp(34px, 4.4vw, 60px)/1 Georgia, 'Times New Roman', serif; letter-spacing: .06em; }
     #timeline div { display: flex; align-items: center; gap: .7rem; color: #9aa4ab; font-size: 10px; } #timeline input { flex: 1; } #timeline small { color: #6b757c; font-size: 10px; letter-spacing: .08em; }
@@ -74,10 +86,11 @@
     html[data-mode=explore] #story, html[data-mode=explore] #chapter-rail { display: none; }
     /* instruments: the data panels appear only in the chapter that is about them */
     html[data-mode=story] #panels, html[data-mode=story] #panels-toggle, html[data-mode=story] #timeline { display: none; }
-    html[data-mode=story] body[data-chapter=warming-world] #panels, html[data-mode=story] body[data-chapter=the-air] #panels { display: flex; }
+    html[data-mode=story] body[data-chapter=warming-world] #panels, html[data-mode=story] body[data-chapter=the-air] #panels, html[data-mode=story] body[data-chapter=futures] #panels { display: flex; }
     html[data-mode=story] body[data-chapter=warming-world] #co2, html[data-mode=story] body[data-chapter=the-air] #temp { display: none; }
-    html[data-mode=story] body[data-chapter=warming-world] #timeline, html[data-mode=story] body[data-chapter=the-air] #timeline { display: block; }
-    html[data-mode=story] #timeline div, html[data-mode=story] #timeline small, html[data-mode=story] #temp label { display: none; }
+    html[data-mode=story] body:not([data-chapter=futures]) #future, html[data-mode=story] body[data-chapter=futures] #temp, html[data-mode=story] body[data-chapter=futures] #co2 { display: none; }
+    html[data-mode=story] body[data-chapter=warming-world] #timeline, html[data-mode=story] body[data-chapter=the-air] #timeline, html[data-mode=story] body[data-chapter=futures] #timeline { display: block; }
+    html[data-mode=story] #timeline div, html[data-mode=story] #timeline small, html[data-mode=story] #temp label, html[data-mode=story] #future-pick { display: none; }
     html[data-mode=story] #timeline { pointer-events: none; }
     /* the opening's text belongs to the first chapter; the notice line stays */
     header, footer article, #build, #zoom-row { transition: opacity .6s ease; }
@@ -133,6 +146,13 @@
         <p class="line" data-story-line></p>
       </div></div>
     </section>
+    <section class="chapter" data-chapter="futures" data-title="Possible futures" data-cam-lon="20" data-cam-lat="15" data-cam-alt="14000000" data-years="scenarios" style="--len: 480vh">
+      <div class="stick"><div>
+        <h2>Possible futures</h2>
+        <p>These are not predictions. The IPCC describes what global temperature could do along three different paths of emissions. Orange marks projection, not observation.</p>
+        <p class="line" data-story-line></p>
+      </div></div>
+    </section>
     <section class="chapter" data-chapter="a-choice" data-title="A choice" data-cam-lon="20" data-cam-lat="15" data-cam-alt="14000000" data-ending style="--len: 260vh">
       <div class="stick"><div class="ending"><p>There is no Planet B.</p><small>The future is still ours to shape.</small></div></div>
     </section>
@@ -173,11 +193,26 @@
       <p><a data-testid="source-link" href="https://gml.noaa.gov/ccgg/trends/" rel="noopener">NOAA Global Monitoring Laboratory</a> · measured at 3,397 m on Mauna Loa, Hawaii</p>
     </div>
   </aside>
+  <aside id="future" data-testid="future-panel" aria-labelledby="future-title" hidden>
+    <h2 id="future-title">Possible futures · IPCC AR6</h2>
+    <p id="future-state" data-testid="layer-unavailable" hidden></p>
+    <div id="future-body" hidden>
+      <p><span id="future-kind" data-testid="kind-badge" data-kind="projection">PROJECTION · NOT OBSERVED</span></p>
+      <svg id="future-chart" role="img" aria-label="Projected global warming for three IPCC scenarios in three 20-year periods: best estimate and very likely range"></svg>
+      <fieldset id="future-pick"><legend>Highlight</legend></fieldset>
+      <p id="future-read"><b id="future-period" data-testid="observation-date"></b> <span>20-year average</span></p>
+      <ul id="future-rows" data-testid="future-rows"></ul>
+      <p id="future-note" data-testid="coverage-note" hidden></p>
+      <div data-testid="legend"><span data-testid="legend-units">global surface temperature change vs 1850–1900, °C; best estimate (dot) and very likely range (bar)</span></div>
+      <p id="future-caveat">Scenarios, not forecasts. The temperature map uses a 1951–1980 baseline, so these figures are not on the same scale.</p>
+      <p><a data-testid="source-link" href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/" rel="noopener">IPCC AR6 WGI Summary for Policymakers, Table SPM.1</a></p>
+    </div>
+  </aside>
   </div>
   <nav id="timeline" data-testid="timeline" aria-label="Year" hidden>
     <output id="timeline-year" data-testid="timeline-year" for="timeline-slider"></output>
-    <div><span id="timeline-min"></span><input id="timeline-slider" data-testid="timeline-slider" type="range" step="1" aria-label="Year"><span id="timeline-max"></span></div>
-    <small>Observations only. Nothing on this timeline is a projection.</small>
+    <div><span id="timeline-min"></span><span class="track"><input id="timeline-slider" data-testid="timeline-slider" type="range" step="1" aria-label="Year"><i id="timeline-split" title="Observations end here; to the right are scenario projections" hidden></i></span><span id="timeline-max"></span></div>
+    <small id="timeline-caption" data-testid="timeline-caption">Observations only. Nothing on this timeline is a projection.</small>
   </nav>
   <script type="module" src="/src/main.ts"></script>
 </body>

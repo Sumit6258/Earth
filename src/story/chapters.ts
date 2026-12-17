@@ -1,7 +1,7 @@
 import { interpolateRig, type CameraRig } from '../render/shared/rig';
 
 /** A chapter of the scroll story. Camera targets live in the HTML (data-cam-*), so the page is the single source of truth. */
-export interface Chapter { id: string; cam: { lon: number; lat: number; alt: number }; years?: 'temperature' | 'co2'; layer?: 'temperature'; ending?: boolean }
+export interface Chapter { id: string; cam: { lon: number; lat: number; alt: number }; years?: 'temperature' | 'co2' | 'scenarios'; layer?: 'temperature'; ending?: boolean }
 
 /** The first part of each chapter is the flight from the previous chapter's view; the rest is a hold while the year or text plays. */
 export const TRAVEL = 0.28;

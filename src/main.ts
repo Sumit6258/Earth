@@ -93,7 +93,7 @@ async function boot() {
   startLinks();
   const dp = await panels;
   if (shared.lat !== undefined) document.documentElement.dataset.mode = 'explore'; // arriving from the Cesium page: keep exactly the view they left
-  storyApi = await initStory({ time: dp.time, setRig: (r) => stage?.setRig(r), gistemp: dp.gistemp, co2: dp.co2, engine: params.get('engine') === 'native' ? 'native' : 'gsap', reduced });
+  storyApi = await initStory({ time: dp.time, setRig: (r) => stage?.setRig(r), gistemp: dp.gistemp, co2: dp.co2, ar6: dp.ar6, observedMax: dp.observedMax, engine: params.get('engine') === 'native' ? 'native' : 'gsap', reduced });
   const loader = new THREE.TextureLoader();
   let first = true;
   for (const size of t.tex) {

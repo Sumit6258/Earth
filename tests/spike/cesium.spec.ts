@@ -87,7 +87,7 @@ test('S-05 scrolling plays the story: the camera flies between chapters, the rec
   await page.evaluate(() => { (window as unknown as { __prevented: number }).__prevented = 0; addEventListener('wheel', (e) => { if (e.defaultPrevented) (window as unknown as { __prevented: number }).__prevented++; }, { passive: true }); });
   const alt0 = (await hook(page).rig()).alt;
   const seen: string[] = [], years: number[] = [];
-  let checkedAir = false, checkedTemp = false;
+  let checkedAir = false, checkedTemp = false, checkedFuture = false;
   for (let k = 0; k < 900; k++) {
     await page.mouse.wheel(0, 100);
     await page.waitForTimeout(35);
@@ -109,10 +109,17 @@ test('S-05 scrolling plays the story: the camera flies between chapters, the rec
       expect(Math.abs(r.lon - -155.58)).toBeLessThan(0.5); expect(Math.abs(r.lat - 19.54)).toBeLessThan(0.5); expect(r.alt).toBeLessThan(2_700_000);
       await expect(page.locator('#story section[data-chapter="the-air"] [data-story-line]')).toContainText(/ppm at Mauna Loa/);
     }
+    if (s.chapter === 'futures' && !checkedFuture && s.progress > 0.85) {
+      checkedFuture = true;
+      await expect(page.getByTestId('timeline'), 'past the last observation the timeline must look like a projection').toHaveAttribute('data-kind', 'projection');
+      await expect(page.locator('#story section[data-chapter="futures"] [data-story-line]')).toContainText(/SSP2-4\.5 \+2\.7 °C/);
+      await expect(page.locator('#story section[data-chapter="futures"] [data-story-line]')).toContainText(/sea level/);
+      await expect(page.getByTestId('future-panel')).toBeVisible();
+    }
     if (s.chapter === 'a-choice' && s.progress > 0.6) break;
   }
-  expect(seen).toEqual(['living-planet', 'warming-world', 'the-air', 'a-choice']);
-  expect(checkedTemp && checkedAir).toBe(true);
+  expect(seen).toEqual(['living-planet', 'warming-world', 'the-air', 'futures', 'a-choice']);
+  expect(checkedTemp && checkedAir && checkedFuture).toBe(true);
   expect(years.length, 'the year must actually play through the record').toBeGreaterThan(15);
   expect(years[0], 'the record starts at its first year').toBeLessThan(1900);
   expect(years[years.length - 1], 'and runs to its last').toBeGreaterThan(2015);
@@ -205,6 +212,38 @@ test('L-02 the temperature layer follows the shared timeline, hands frames to th
     await expect(t).toHaveAttribute('data-frame-year', '');
   }
   await shot(page, info, 'L-02-temperature-panel');
+  expect(gate.errors()).toEqual([]);
+});
+
+test('L-04 the scenarios panel: labelled projection, the IPCC numbers, honest gaps, and the timeline shows where observation ends @M4', async ({ page }, info) => {
+  const gate = attachGates(page);
+  await page.goto('/?test=1&q=performance', { waitUntil: 'domcontentloaded' });
+  await openPanels(page);
+  const f = page.getByTestId('future-panel');
+  await expect(f).toBeVisible();
+  await expect(f.getByTestId('legend-units')).toBeVisible();
+  const data = await (await page.request.get('/data/ar6-scenarios.json')).json() as { scenarios: { id: string; label: string; featured: boolean; temperature: Record<string, { best: number }> }[] };
+  await page.getByTestId('timeline-slider').fill('2090');
+  await expect(f).toHaveAttribute('data-period', '2081-2100');
+  for (const s of data.scenarios.filter((x) => x.featured)) await expect(f.locator(`li[data-scenario="${s.id}"]`)).toContainText(`+${s.temperature['2081-2100'].best.toFixed(1)} °C`);
+  await expect(f.getByTestId('kind-badge')).toContainText('PROJECTION');
+  expect(await f.getByTestId('kind-badge').getAttribute('data-kind')).toBe('projection');
+  await expect(page.getByTestId('timeline')).toHaveAttribute('data-kind', 'projection');
+  await expect(page.getByTestId('timeline-caption')).toContainText(/Projection/);
+  await expect(f).toContainText('1951–1980');                                                    // the baseline mismatch is stated
+  await expect(page.getByTestId('temp-panel').getByTestId('coverage-note')).toContainText(/latest complete year/); // the observed layers admit they have nothing for 2090
+  await expect(page.getByTestId('co2-panel').getByTestId('coverage-note')).toContainText(/latest complete annual mean/);
+  await f.getByLabel('SSP5-8.5').check();
+  await expect(f).toHaveAttribute('data-scenario', 'ssp585');
+  await page.getByTestId('timeline-slider').fill('2070');
+  await expect(f.getByTestId('coverage-note')).toContainText(/no value for 2061–2080/);
+  await expect(f.getByTestId('kind-badge')).toBeHidden();
+  await page.getByTestId('timeline-slider').fill('2010');
+  await expect(page.getByTestId('timeline')).toHaveAttribute('data-kind', 'observed');
+  await expect(f.getByTestId('coverage-note')).toContainText(/starts with 2021/);
+  expect(await f.getByTestId('source-link').getAttribute('href')).toMatch(/^https:\/\/www\.ipcc\.ch/);
+  await page.getByTestId('timeline-slider').fill('2090');
+  await shot(page, info, 'L-04-scenarios-2090');
   expect(gate.errors()).toEqual([]);
 });
 

@@ -14,3 +14,4 @@ public/data/manifest.json
 public/cesium/
 public/data/co2-mlo.json
 public/data/gistemp-annual.*
+public/data/ar6-scenarios.json

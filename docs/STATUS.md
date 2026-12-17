@@ -17,7 +17,7 @@
 | R7 | Visual identity: entire interface redesigned | M1–M6 | *human review of screenshot pack* | NOT STARTED | `docs/evidence/M*/` | | *human* |
 | R8 | Time experience changes meaningful dated visual data | M4 | AC-09 | PARTIAL | L-01, L-02 | | One shared year drives the CO2 and temperature layers. Dated imagery in the time machine is not built yet |
 | R9 | Environmental layers: real data with source attribution | M3 | AC-07 (×6), AC-08 | PARTIAL: 2 of 6 layers | L-01, L-02, L-03 | | CO2 (NOAA) and surface temperature (NASA GISTEMP) done. Fires, forest loss, sea surface temperature, sea ice remain |
-| R10 | Future scenarios: scientifically grounded and labelled | M4 | AC-10 (×3) | NOT STARTED | | | |
+| R10 | Future scenarios: scientifically grounded and labelled | M4 | AC-10 (×3) | PARTIAL: headline numbers only | L-04, U-19..U-21 | | Three AR6 scenarios as labelled projections (IPCC SPM Table SPM.1 and B.5.3, checked against the SPM text 2026-12-16): global temperature and sea level ranges. NOT done: gridded regional change on the globe, so the planet does not yet change with the scenario |
 | R11 | Sharing: working deep links and social metadata | M5 | AC-12, AC-13 | NOT STARTED | | | |
 | R12 | Responsive, fast, accessible on desktop and mobile | M6 | AC-14, AC-15, AC-16 | NOT STARTED | | | |
 | R13 | Real-GPU frame rate and look verified on the preview URL | M6 | *human, `?perf=1` overlay* | NOT STARTED | `docs/reports/M6-realgpu.md` | | *human* |
