@@ -15,7 +15,7 @@ function initPanelsToggle() {
   btn.addEventListener('click', () => { const open = panels.classList.toggle('open'); btn.setAttribute('aria-expanded', String(open)); });
 }
 
-export interface DataPanels { time: TimeStore; co2: Co2Data | null; gistemp: Gistemp | null; ar6: Ar6Data | null; observedMax: number | null }
+export interface DataPanels { time: TimeStore; co2: Co2Data | null; gistemp: Gistemp | null; ar6: Ar6Data | null; observedMax: number | null; yearRange: [number, number] | null }
 
 /** Loads the data layers, then shows one shared timeline covering every year that at least one of them has. */
 export async function initDataPanels(mf: ManifestLike, hooks: { onTemperatureFrame(f: Uint8Array | null): void }): Promise<DataPanels> {
@@ -25,9 +25,11 @@ export async function initDataPanels(mf: ManifestLike, hooks: { onTemperatureFra
   const observed = [co2?.range, temp?.range].filter((r): r is [number, number] => !!r);
   const observedMax = observed.length ? Math.max(...observed.map((r) => r[1])) : null;
   const all = [...observed, ...(fut ? [fut.range] : [])];
+  let yearRange: [number, number] | null = null;
   if (all.length) {
-    const min = Math.min(...all.map((r) => r[0]));
-    initTimeline(time, min, Math.max(...all.map((r) => r[1])), observedMax ?? min - 1);
+    const min = Math.min(...all.map((r) => r[0])), max = Math.max(...all.map((r) => r[1]));
+    yearRange = [min, max];
+    initTimeline(time, min, max, observedMax ?? min - 1);
   }
-  return { time, co2: co2?.data ?? null, gistemp: temp?.data ?? null, ar6: fut?.data ?? null, observedMax };
+  return { time, co2: co2?.data ?? null, gistemp: temp?.data ?? null, ar6: fut?.data ?? null, observedMax, yearRange };
 }

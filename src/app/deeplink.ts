@@ -1,6 +1,6 @@
 /** Share-link state <-> query string. Strict: every value is validated, anything invalid is dropped and reported, never trusted. */
 export type Scenario = 'ssp119' | 'ssp245' | 'ssp585';
-export interface ShareState { chapter?: string; view?: 'three' | 'cesium'; lat?: number; lon?: number; alt?: number; layers?: string[]; date?: string; scenario?: Scenario }
+export interface ShareState { chapter?: string; view?: 'three' | 'cesium'; lat?: number; lon?: number; alt?: number; layers?: string[]; date?: string; year?: number; scenario?: Scenario }
 
 const ID = /^[a-z0-9][a-z0-9-]{0,31}$/;
 const SCENARIOS: Scenario[] = ['ssp119', 'ssp245', 'ssp585'];
@@ -17,6 +17,7 @@ export function toQuery(s: ShareState): string {
   if (s.alt !== undefined) p.set('alt', String(Math.round(s.alt)));
   if (s.layers?.length) p.set('l', s.layers.join(','));
   if (s.date) p.set('d', s.date);
+  if (s.year !== undefined) p.set('y', String(Math.round(s.year)));
   if (s.scenario) p.set('s', s.scenario);
   return p.toString();
 }
@@ -30,6 +31,7 @@ export function fromQuery(q: string | URLSearchParams): { state: ShareState; err
   const alt = num(p.get('alt')); if (p.has('alt')) { if (alt !== null && alt >= 100 && alt <= 40_000_000) state.alt = Math.round(alt); else errors.push('alt'); }
   const l = p.get('l'); if (l !== null) { const ids = l.split(','); if (ids.length <= 6 && ids.every((x) => ID.test(x))) state.layers = ids; else errors.push('l'); }
   const d = p.get('d'); if (d !== null) { if (validDate(d)) state.date = d; else errors.push('d'); }
+  const y = num(p.get('y')); if (p.has('y')) { if (y !== null && Number.isInteger(y) && y >= 1850 && y <= 2100) state.year = y; else errors.push('y'); }
   const s = p.get('s'); if (s !== null) { if ((SCENARIOS as string[]).includes(s)) state.scenario = s as Scenario; else errors.push('s'); }
   return { state, errors };
 }

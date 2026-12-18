@@ -5,6 +5,7 @@ import { fromQuery } from './app/deeplink';
 import { initDataPanels } from './ui/data-panels';
 import { cesiumHref, clampThreeAlt } from './app/links';
 import { initStory } from './story';
+import { initShare, readEnv, restoreShared } from './ui/share';
 
 type Tier = 'high' | 'balanced' | 'performance';
 const TIERS: Record<Tier, { tex: string[]; dpr: number; lonSeg: number; latSeg: number; atmoView: number; atmoLight: number }> = {
@@ -29,6 +30,7 @@ const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)
 let stage: EarthStage | null = null;
 let lastTemp: Uint8Array | null = null; // a frame that arrived before the stage existed
 let storyApi: Awaited<ReturnType<typeof initStory>> = null;
+let shareApi: ReturnType<typeof initShare> | null = null;
 let resolveReady!: () => void;
 const ready = new Promise<void>((r) => { resolveReady = r; });
 
@@ -40,6 +42,7 @@ if (params.get('test') === '1') {
     stage: () => ({ active: 'three', opacity: { three: 1, cesium: 0 }, three: stage ? stage.stats() : emptyStats, cesium: { running: false, frames: 0, tilesLoaded: false, ellipsoid: '', imagery: [] } }),
     rig: () => stage?.rig(),
     story: () => (storyApi ? { chapter: storyApi.controller.chapterId, progress: storyApi.controller.progress, mode: document.documentElement.dataset.mode, ...storyApi.stats() } : undefined),
+    shareUrl: () => shareApi?.url() ?? location.href,
     quality: () => tier,
     motion: () => ({ reduced, autoRotateRate: reduced ? 0 : TIME_RATE, maxTransitionMs: reduced ? 0 : 1500 }),
   };
@@ -92,8 +95,10 @@ async function boot() {
   if (lastTemp) stage.setTemperature(lastTemp);
   startLinks();
   const dp = await panels;
-  if (shared.lat !== undefined) document.documentElement.dataset.mode = 'explore'; // arriving from the Cesium page: keep exactly the view they left
+  restoreShared(shared, dp.time, dp.yearRange); // a shared free-exploration state (or a view carried over from the Cesium page) opens in free exploration, as it was left
+  if (shared.lat !== undefined) document.documentElement.dataset.mode = 'explore';
   storyApi = await initStory({ time: dp.time, setRig: (r) => stage?.setRig(r), gistemp: dp.gistemp, co2: dp.co2, ar6: dp.ar6, observedMax: dp.observedMax, engine: params.get('engine') === 'native' ? 'native' : 'gsap', reduced });
+  shareApi = initShare(() => readEnv(dp.time, () => { const r = stage?.rig(); return r ? { lon: r.lon, lat: r.lat, alt: r.alt } : null; }));
   const loader = new THREE.TextureLoader();
   let first = true;
   for (const size of t.tex) {

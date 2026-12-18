@@ -58,6 +58,7 @@ export async function initStory(o: StoryOptions) {
     if (toggle) toggle.textContent = m === 'story' ? 'Explore freely' : 'Back to the story';
     if (m === 'story') { window.scrollTo(0, savedY); update(savedY); }
   };
+  if (toggle) toggle.textContent = document.documentElement.dataset.mode === 'explore' ? 'Back to the story' : 'Explore freely';
   toggle?.addEventListener('click', () => setMode(document.documentElement.dataset.mode === 'explore' ? 'story' : 'explore'));
 
   const want = fromQuery(location.search).state.chapter;

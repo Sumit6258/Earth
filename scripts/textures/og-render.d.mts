@@ -1,0 +1,1 @@
+export function renderGlobe(tex: { data: Uint8Array | Buffer; width: number; height: number; channels: number }, o: { w: number; h: number; cx: number; cy: number; R: number; lon0: number; lat0: number; flat?: boolean }): Buffer;

@@ -4,8 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>EARTH — A Living Planet. A Changing Future.</title>
-  <meta name="description" content="EARTH: an interactive, data-driven Earth. Real NASA imagery, lit by the Sun's real position. Work in progress (M1).">
+  <meta name="description" content="An interactive Earth built from real NASA, NOAA and IPCC data: surface temperature since 1880, atmospheric CO₂ since 1958, and three possible futures. Educational use only.">
   <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://earth.sumitsuman.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EARTH">
+  <meta property="og:title" content="EARTH: A Living Planet. A Changing Future.">
+  <meta property="og:description" content="An interactive Earth built from real NASA, NOAA and IPCC data: temperature since 1880, atmospheric CO₂ since 1958, and three possible futures.">
+  <meta property="og:url" content="https://earth.sumitsuman.com/">
+  <meta property="og:image" content="https://earth.sumitsuman.com/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Earth from space, rendered from NASA Blue Marble imagery, beside the title EARTH.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EARTH: A Living Planet. A Changing Future.">
+  <meta name="twitter:description" content="An interactive Earth built from real NASA, NOAA and IPCC data.">
+  <meta name="twitter:image" content="https://earth.sumitsuman.com/og.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23e8ebed' stroke-width='2'/%3E%3Cpath d='M16 5a11 11 0 0 1 0 22z' fill='%23e8ebed'/%3E%3C/svg%3E">
   <style>
     :root { color-scheme: dark; }
@@ -55,7 +70,7 @@
       #panels-toggle { display: block; }
       #panels { display: none; top: auto; bottom: 12.2rem; left: 12px; right: 12px; width: auto; max-height: 52vh; overflow: auto; }
       #panels.open { display: flex; }
-      footer { max-width: calc(100vw - 150px); } footer article, #build, .more { display: none; }
+      footer article, #build, .more { display: none; }
       #timeline { width: 92vw; bottom: 5.6rem; } #timeline small { display: none; }
       details { bottom: .6rem; right: 12px; }
     }
@@ -82,7 +97,13 @@
     #chapter-rail { position: fixed; left: clamp(16px, 3vw, 40px); top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
     #chapter-rail button { pointer-events: auto; background: none; border: 0; padding: .25rem 0; color: #6b757c; font: inherit; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; text-align: left; cursor: pointer; }
     #chapter-rail button[aria-current=true] { color: #e8ebed; } #chapter-rail button:hover { color: #c3cace; }
-    #mode-toggle { position: fixed; right: clamp(16px, 3vw, 40px); bottom: calc(clamp(16px, 3vw, 40px) + 2.6rem); z-index: 3; pointer-events: auto; background: none; border: 1px solid #ffffff30; padding: .4rem .7rem; color: #c3cace; font: inherit; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+    #actions { position: fixed; right: clamp(16px, 3vw, 40px); bottom: calc(clamp(16px, 3vw, 40px) + 2.6rem); z-index: 3; display: flex; gap: .5rem; }
+    #actions button, #share-copy { pointer-events: auto; background: #000b; border: 1px solid #ffffff30; padding: .4rem .7rem; color: #c3cace; font: inherit; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+    #actions button:hover, #share-copy:hover { color: #fff; border-color: #ffffff66; }
+    #share .short { display: none; }
+    #share-pop { box-sizing: border-box; position: fixed; right: clamp(16px, 3vw, 40px); bottom: calc(clamp(16px, 3vw, 40px) + 5.6rem); z-index: 4; width: min(440px, calc(100vw - 24px)); display: grid; grid-template-columns: 1fr auto; gap: .4rem; background: #000d; border: 1px solid #ffffff30; padding: .6rem; }
+    #share-url { min-width: 0; background: #000; border: 1px solid #ffffff22; color: #e8ebed; font: inherit; font-size: 11px; padding: .4rem .5rem; }
+    #share-msg { grid-column: 1 / -1; color: #9aa4ab; font-size: 10px; min-height: 1.2em; }
     html[data-mode=explore] #story, html[data-mode=explore] #chapter-rail { display: none; }
     /* instruments: the data panels appear only in the chapter that is about them */
     html[data-mode=story] #panels, html[data-mode=story] #panels-toggle, html[data-mode=story] #timeline { display: none; }
@@ -96,10 +117,12 @@
     header, footer article, #build, #zoom-row { transition: opacity .6s ease; }
     html[data-mode=story] body:not([data-chapter=living-planet]) header { opacity: 0; visibility: hidden; }
     html[data-mode=story] body:not([data-chapter=living-planet]) footer article, html[data-mode=story] body:not([data-chapter=living-planet]) #build, html[data-mode=story] body:not([data-chapter=living-planet]) #zoom-row { display: none; }
-    html[data-mode=story] body[data-chapter=a-choice] details, html[data-mode=story] body[data-chapter=a-choice] #mode-toggle { opacity: .45; }
+    html[data-mode=story] body[data-chapter=a-choice] details, html[data-mode=story] body[data-chapter=a-choice] #actions { opacity: .5; }
     @media (max-width: 1100px) {
       #chapter-rail { display: none; }
-      #mode-toggle { bottom: 3.2rem; right: 12px; }
+      #actions { bottom: 3.2rem; right: 12px; } #share .long { display: none; } #share .short { display: inline; font-size: 13px; letter-spacing: 0; }
+      #share-pop { left: 12px; right: 12px; width: auto; bottom: 6.4rem; }
+      footer { max-width: calc(100vw - 205px); }
       .stick { padding-bottom: 12rem; }
       html[data-mode=story] #panels { top: 12px; bottom: auto; left: 12px; right: 12px; max-height: 40vh; }
       .chapter[data-ending] .stick { padding-bottom: 14vh; }
@@ -158,7 +181,15 @@
     </section>
   </div>
   <nav id="chapter-rail" aria-label="Chapters" data-testid="chapter-rail" hidden></nav>
-  <button id="mode-toggle" type="button" data-testid="mode-toggle">Explore freely</button>
+  <div id="actions">
+    <button id="share" type="button" data-testid="share" aria-label="Share a link to this view" aria-haspopup="dialog" aria-expanded="false"><span class="long">Share</span><span class="short" aria-hidden="true">↗</span></button>
+    <button id="mode-toggle" type="button" data-testid="mode-toggle">Explore freely</button>
+  </div>
+  <div id="share-pop" role="dialog" aria-label="Link to this view" data-testid="share-pop" hidden>
+    <input id="share-url" data-testid="share-url" readonly aria-label="Link to this view">
+    <button id="share-copy" type="button" data-testid="share-copy">Copy</button>
+    <span id="share-msg" role="status" aria-live="polite" data-testid="share-msg"></span>
+  </div>
   <details id="sources">
     <summary>Data sources</summary>
     <table data-testid="dataset-table">

@@ -4,7 +4,7 @@
 
 | Row | Requirement (owner's acceptance table) | Milestone | Tests | Status | Evidence | Commit | Sign-off |
 |---|---|---|---|---|---|---|---|
-| R0 | Gate 0 environment verified | M0 | `node scripts/preflight.mjs` | NOT STARTED | `docs/evidence/M0/preflight.json` | | |
+| R0 | Gate 0 environment verified | M0 | `node scripts/preflight.mjs` | VERIFIED ON GITHUB ACTIONS | CI run (user-reported) | | Preflight passed on the runner in M0 |
 | R0b | Test harness trustworthy | M0 | H-01 … H-05 | NOT STARTED | `docs/evidence/M0/` | | |
 | R0c | GIBS catalog snapshot (layers, formats, matrix sets, date coverage) | M0 | `node scripts/gibs-catalog.mjs` | NOT STARTED | `docs/evidence/M0/gibs-catalog.json` | | |
 | R1 | Three.js: actual running cinematic Earth scene | M1 | AC-01, AC-03 | NOT STARTED | | | |
@@ -18,7 +18,7 @@
 | R8 | Time experience changes meaningful dated visual data | M4 | AC-09 | PARTIAL | L-01, L-02 | | One shared year drives the CO2 and temperature layers. Dated imagery in the time machine is not built yet |
 | R9 | Environmental layers: real data with source attribution | M3 | AC-07 (×6), AC-08 | PARTIAL: 2 of 6 layers | L-01, L-02, L-03 | | CO2 (NOAA) and surface temperature (NASA GISTEMP) done. Fires, forest loss, sea surface temperature, sea ice remain |
 | R10 | Future scenarios: scientifically grounded and labelled | M4 | AC-10 (×3) | PARTIAL: headline numbers only | L-04, U-19..U-21 | | Three AR6 scenarios as labelled projections (IPCC SPM Table SPM.1 and B.5.3, checked against the SPM text 2026-12-16): global temperature and sea level ranges. NOT done: gridded regional change on the globe, so the planet does not yet change with the scenario |
-| R11 | Sharing: working deep links and social metadata | M5 | AC-12, AC-13 | NOT STARTED | | | |
+| R11 | Sharing: working deep links and social metadata | M5 | AC-12, AC-13 | CODE COMPLETE, TESTED OFFLINE; CARD IMAGE NOT YET SEEN ON THE LIVE SITE | S-07, S-08, U-22..U-24 | | Links restore year, layer, scenario, camera and chapter, and drop anything invalid. Social tags are in the page; the card image (public/og.jpg) is rendered from the real Blue Marble during the build, so AC-13 can only pass on the deployed site. AC-12 as written expects a dated SST layer, which does not exist yet |
 | R12 | Responsive, fast, accessible on desktop and mobile | M6 | AC-14, AC-15, AC-16 | NOT STARTED | | | |
 | R13 | Real-GPU frame rate and look verified on the preview URL | M6 | *human, `?perf=1` overlay* | NOT STARTED | `docs/reports/M6-realgpu.md` | | *human* |
 

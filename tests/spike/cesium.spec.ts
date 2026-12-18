@@ -155,6 +155,64 @@ test('S-06 the chapter rail jumps, and free exploration hands the camera back an
   expect(gate.errors()).toEqual([]);
 });
 
+test('S-07 a share link restores the explored state in a fresh browser context @M5', async ({ page, browser }, info) => {
+  const gate = attachGates(page);
+  await page.goto('/?test=1&q=performance', { waitUntil: 'domcontentloaded' });
+  await openPanels(page);
+  await page.getByTestId('timeline-slider').fill('1990');
+  await page.getByTestId('temp-panel').getByTestId('temp-on').check();
+  await page.getByTestId('future-panel').getByLabel('SSP5-8.5').check();
+  await page.getByTestId('share').click();
+  const url = await page.getByTestId('share-url').inputValue();
+  const u = new URL(url);
+  expect(u.searchParams.get('y')).toBe('1990');
+  expect(u.searchParams.get('l')).toBe('temperature');
+  expect(u.searchParams.get('s')).toBe('ssp585');
+  expect(u.searchParams.get('view')).toBe('three');
+  expect(Number.isFinite(Number(u.searchParams.get('lat'))) && Number.isFinite(Number(u.searchParams.get('lon')))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('share-pop')).toBeHidden();
+  const ctx = await browser.newContext({ viewport: page.viewportSize() ?? undefined, baseURL: info.project.use.baseURL });
+  const p2 = await ctx.newPage();
+  const gate2 = attachGates(p2);
+  await p2.goto(`${u.pathname}${u.search}&test=1&q=performance`, { waitUntil: 'domcontentloaded' });
+  await p2.waitForFunction(() => !!(window as unknown as { __EARTH__?: { story?(): unknown } }).__EARTH__?.story?.(), null, { timeout: 60_000 });
+  expect((await hook(p2).story()).mode, 'a free-exploration link opens in free exploration').toBe('explore');
+  await expect(p2.getByTestId('timeline-year')).toHaveText('1990');
+  await expect(p2.getByTestId('temp-panel').getByTestId('temp-on')).toBeChecked();
+  await expect(p2.getByTestId('future-panel')).toHaveAttribute('data-scenario', 'ssp585');
+  await expect(p2.getByTestId('mode-toggle')).toHaveText('Back to the story');
+  await shot(p2, info, 'S-07-restored');
+  await ctx.close();
+  expect(gate.errors()).toEqual([]); expect(gate2.errors()).toEqual([]);
+});
+
+test('S-08 a story link opens at its chapter; a link with junk in it is ignored, not trusted @M5', async ({ page, browser }, info) => {
+  const gate = attachGates(page);
+  await openStory(page);
+  const clean = await (async () => { await page.getByTestId('share').click(); const v = await page.getByTestId('share-url').inputValue(); await page.keyboard.press('Escape'); return v; })();
+  expect(new URL(clean).search, 'the opening needs no parameters').toBe('');
+  await page.evaluate(() => document.querySelector('#story section[data-chapter="the-air"]')!.scrollIntoView());
+  await expect.poll(async () => (await hook(page).story()).chapter, { timeout: 30_000 }).toBe('the-air');
+  await page.getByTestId('share').click();
+  const u = new URL(await page.getByTestId('share-url').inputValue());
+  expect(u.searchParams.get('c')).toBe('the-air'); expect([...u.searchParams.keys()]).toEqual(['c']);
+  const ctx = await browser.newContext({ viewport: page.viewportSize() ?? undefined, baseURL: info.project.use.baseURL });
+  const p2 = await ctx.newPage(); const gate2 = attachGates(p2);
+  await p2.goto(`${u.pathname}${u.search}&test=1&q=performance`, { waitUntil: 'domcontentloaded' });
+  await p2.waitForFunction(() => !!(window as unknown as { __EARTH__?: { story?(): unknown } }).__EARTH__?.story?.(), null, { timeout: 60_000 });
+  await expect.poll(async () => (await hook(p2).story()).chapter, { timeout: 30_000 }).toBe('the-air');
+  // junk: every value is dropped, the page opens normally, nothing is executed or echoed into the page
+  const p3 = await ctx.newPage(); const gate3 = attachGates(p3);
+  await p3.goto('/?y=abc&lat=999&c=%3Cscript%3Ewindow.__pwned=1%3C%2Fscript%3E&l=a,b,c,d,e,f,g&s=ssp999&test=1&q=performance', { waitUntil: 'domcontentloaded' });
+  await p3.waitForFunction(() => !!(window as unknown as { __EARTH__?: { story?(): unknown } }).__EARTH__?.story?.(), null, { timeout: 60_000 });
+  const st = await hook(p3).story();
+  expect([st.mode, st.chapter]).toEqual(['story', 'living-planet']);
+  expect(await p3.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
+  await ctx.close();
+  expect(gate.errors()).toEqual([]); expect(gate2.errors()).toEqual([]); expect(gate3.errors()).toEqual([]);
+});
+
 /** The data panels belong to free exploration (the story shows each one only in its own chapter), so enter it; narrow screens also keep them behind a button. */
 async function openPanels(page: import('@playwright/test').Page) {
   await page.waitForFunction(() => !!(window as unknown as { __EARTH__?: { story?(): unknown } }).__EARTH__?.story?.(), null, { timeout: 60_000 });
