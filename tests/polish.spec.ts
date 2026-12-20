@@ -159,3 +159,31 @@ test('P-05 text contrast: every visible text is at least 4.5:1 (3:1 when large),
   await page.locator('#sources summary').click(); expect(await failing(), 'sources table').toEqual([]);
   expect(gate.errors()).toEqual([]);
 });
+
+test('P-06 the self-check walks the story on this device, verifies every chapter and reports it, then puts things back @M6', async ({ page }, info) => {
+  const gate = attachGates(page);
+  await open(page);
+  const y0 = await page.evaluate(() => window.scrollY);
+  await page.locator('#sources summary').click();
+  await page.getByTestId('diag-run').click();
+  await expect(page.getByTestId('diag-banner')).toBeVisible();
+  await expect(page.getByTestId('diag-out')).toBeVisible({ timeout: 120_000 });
+  const report = await page.getByTestId('diag-out').inputValue();
+  expect(report).toMatch(/^EARTH self-check · \d+ of \d+ checks passed/);
+  for (const id of ['living-planet', 'warming-world', 'the-air', 'futures', 'a-choice']) expect(report, id).toMatch(new RegExp(`✔ ${id}`));
+  expect(report, 'no failed check').not.toContain('✘');
+  const w = /warming-world.*year (\d{4}) → (\d{4})/.exec(report);                 // the warming chapter really played the record (sampled at 25% and 92% of the chapter)
+  expect(w, 'the warming chapter reports its years').not.toBeNull();
+  expect(Number(w![1])).toBeLessThan(1935); expect(Number(w![2])).toBe(2023);
+  expect(report).toMatch(/timeline: projection/);                      // and the futures chapter really switched the timeline
+  expect(report).toMatch(/ending text visible: yes/);
+  expect(report).toMatch(/frame rate while scrolling the story: median [\d.]+ ms/);
+  expect(report).toContain('errors since load: none');
+  expect(report).toContain('Nothing in this report leaves your browser');
+  expect(await page.evaluate(() => window.scrollY), 'put back where it was').toBe(y0);
+  await expect(page.getByTestId('diag-banner')).toBeHidden();
+  await page.getByTestId('diag-copy').click();
+  await expect(page.getByTestId('diag-msg')).toHaveText(/copied|Select the text/);
+  await shot(page, info, 'P-06-selfcheck');
+  expect(gate.errors()).toEqual([]);
+});

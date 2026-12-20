@@ -7,6 +7,10 @@ import { cesiumHref, clampThreeAlt } from './app/links';
 import { initStory } from './story';
 import { initShare, readEnv, restoreShared } from './ui/share';
 import { initCanvasLabel, maxTransitionMs } from './ui/a11y';
+import { installErrorLog, recordedErrors } from './app/errlog';
+import { initSelfCheck } from './ui/selfcheck';
+
+installErrorLog();
 
 type Tier = 'high' | 'balanced' | 'performance';
 const TIERS: Record<Tier, { tex: string[]; dpr: number; lonSeg: number; latSeg: number; atmoView: number; atmoLight: number }> = {
@@ -101,6 +105,12 @@ async function boot() {
   if (shared.lat !== undefined) document.documentElement.dataset.mode = 'explore';
   storyApi = await initStory({ time: dp.time, setRig: (r) => stage?.setRig(r), gistemp: dp.gistemp, co2: dp.co2, ar6: dp.ar6, observedMax: dp.observedMax, engine: params.get('engine') === 'native' ? 'native' : 'gsap', reduced });
   shareApi = initShare(() => readEnv(dp.time, () => { const r = stage?.rig(); return r ? { lon: r.lon, lat: r.lat, alt: r.alt } : null; }));
+  initSelfCheck({
+    story: () => (storyApi ? { chapter: storyApi.controller.chapterId, progress: storyApi.controller.progress, ...storyApi.stats() } : undefined),
+    rig: () => { const r = stage?.rig(); return r ? { lon: r.lon, lat: r.lat, alt: r.alt } : null; },
+    stage: () => (stage ? stage.stats() : null), gpu: () => stage?.gpu() ?? null,
+    tier, build: $('#build').textContent ?? '', errors: recordedErrors, manifest: mf, setMode: (md) => storyApi?.setMode(md),
+  });
   const loader = new THREE.TextureLoader();
   let first = true;
   for (const size of t.tex) {

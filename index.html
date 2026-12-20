@@ -89,7 +89,7 @@
     summary { display: flex; align-items: center; min-height: 24px; }
     #share-url { min-height: 30px; }
     @media (max-width: 1100px), (pointer: coarse) {
-      #actions button, #share-copy, #explore, #panels-toggle, summary { min-height: 44px; } #actions button { min-width: 44px; }
+      #actions button, #share-copy, #diag button, #explore, #panels-toggle, summary { min-height: 44px; } #actions button { min-width: 44px; }
       input[type=checkbox], input[type=radio] { width: 44px; height: 44px; }
       input[type=range] { height: 44px; } #share-url { min-height: 44px; }
       a[href] { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
@@ -117,8 +117,11 @@
     #chapter-rail button { pointer-events: auto; background: none; border: 0; padding: .4rem 0; color: #848f96; font: inherit; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; text-align: left; cursor: pointer; }
     #chapter-rail button[aria-current=true] { color: #e8ebed; } #chapter-rail button:hover { color: #c3cace; }
     #actions { position: fixed; right: clamp(16px, 3vw, 40px); bottom: calc(clamp(16px, 3vw, 40px) + 2.6rem); z-index: 3; display: flex; gap: .5rem; }
-    #actions button, #share-copy { pointer-events: auto; background: #000d; border: 1px solid #ffffff30; padding: .4rem .7rem; color: #c3cace; font: inherit; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
-    #actions button:hover, #share-copy:hover { color: #fff; border-color: #ffffff66; }
+    #diag { margin-top: .8rem; border-top: 1px solid #ffffff22; padding-top: .5rem; } #diag h3 { margin: 0 0 .3rem; font: 300 11px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; } #diag p { margin: .2rem 0 .5rem; color: #c3cace; max-width: 60ch; }
+    #diag-out { display: block; width: min(78vw, 640px); height: 15em; margin: .5rem 0; box-sizing: border-box; background: #000; color: #e8ebed; border: 1px solid #ffffff33; font: inherit; font-size: 11px; line-height: 1.5; padding: .5rem; white-space: pre-wrap; overflow: auto; }
+    #diag-banner { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 20; max-width: 90vw; background: #000e; border: 1px solid #e08a2e; color: #e08a2e; padding: .5rem .8rem; font-size: 11px; text-align: center; }
+    #actions button, #share-copy, #diag button { pointer-events: auto; background: #000d; border: 1px solid #ffffff30; padding: .4rem .7rem; color: #c3cace; font: inherit; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+    #actions button:hover, #share-copy:hover, #diag button:hover { color: #fff; border-color: #ffffff66; }
     #share .short { display: none; }
     #share-pop { box-sizing: border-box; position: fixed; right: clamp(16px, 3vw, 40px); bottom: calc(clamp(16px, 3vw, 40px) + 5.6rem); z-index: 4; width: min(440px, calc(100vw - 24px)); display: grid; grid-template-columns: 1fr auto; gap: .4rem; background: #000d; border: 1px solid #ffffff30; padding: .6rem; }
     #share-url { min-width: 0; background: #000; border: 1px solid #ffffff22; color: #e8ebed; font: inherit; font-size: 11px; padding: .4rem .5rem; }
@@ -218,7 +221,15 @@
       <thead><tr><th>Item</th><th>Layer or dataset</th><th>Source</th><th>Retrieved</th><th>Licence</th></tr></thead>
       <tbody id="dataset-rows"></tbody>
     </table>
+    <div id="diag">
+      <h3>Self-check</h3>
+      <p>Scrolls through the story on this device, checks every chapter and times the frames. Nothing is sent anywhere: you decide whether to copy the report.</p>
+      <button id="diag-run" type="button" data-testid="diag-run">Run self-check</button>
+      <textarea id="diag-out" data-testid="diag-out" readonly rows="16" aria-label="Self-check report" hidden></textarea>
+      <button id="diag-copy" type="button" data-testid="diag-copy" hidden>Copy report</button> <span id="diag-msg" role="status" aria-live="polite" data-testid="diag-msg"></span>
+    </div>
   </details>
+  <div id="diag-banner" role="status" data-testid="diag-banner" hidden>Self-check running: the page scrolls by itself for about 20 seconds. Please leave it alone.</div>
   <button id="panels-toggle" type="button" aria-controls="panels" aria-expanded="false" data-testid="panels-toggle">Data layers</button>
   <div id="panels">
   <aside id="temp" data-testid="temp-panel" aria-labelledby="temp-title" hidden>

@@ -179,6 +179,12 @@ export class EarthStage {
     this.disposed = true;
   }
 
+  /** The graphics card's name, when the browser reveals it. */
+  gpu(): string | null {
+    const gl = this.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : null;
+  }
+
   stats(): Stats {
     const info = this.renderer.info, progs = info.programs ?? [];
     return { running: this.running, frames: this.frames, disposed: this.disposed, programs: progs.length, programNames: progs.map((p) => p.name), shaderErrors: this.shaderErrors, drawCalls: info.render.calls };
