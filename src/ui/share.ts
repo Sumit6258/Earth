@@ -38,7 +38,7 @@ export function initShare(env: () => ShareEnv) {
   };
   btn.addEventListener('click', async () => {
     if (!pop.hidden) { close(); return; }
-    input.value = url(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); msg.textContent = '';
+    input.value = url(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); msg.textContent = ''; input.focus();
     if (typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ title: document.title, url: input.value }); close(); return; } catch { /* dismissed: keep the link visible */ }
     }

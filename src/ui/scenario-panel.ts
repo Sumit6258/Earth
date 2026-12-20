@@ -27,8 +27,8 @@ export async function initScenarios(mf: ManifestLike, time: TimeStore): Promise<
     const c = COLOR[m.scenario] ?? '#c3cace', line = el('line', { x1: m.x, x2: m.x, y1: m.yHigh, y2: m.yLow, stroke: c, 'stroke-width': 3, 'stroke-linecap': 'round' }), dot = el('circle', { cx: m.x, cy: m.yBest, r: 3.6, fill: '#000', stroke: c, 'stroke-width': 1.6 });
     svg.append(line, dot); bars.set(m.scenario, [...(bars.get(m.scenario) ?? []), line, dot]);
   }
-  for (const t of [0, 2, 4, 6]) { const tx = el('text', { x: 2, y: g.y(t) - 2, fill: '#6b757c', 'font-size': 8 }); tx.textContent = `${t}°`; svg.append(tx); }
-  data.periods.forEach((p, i) => { const tx = el('text', { x: g.groups[i].x + g.groups[i].w / 2, y: H - 1, fill: '#6b757c', 'font-size': 8, 'text-anchor': 'middle' }); tx.textContent = p.id.replace('-', '–'); svg.append(tx); });
+  for (const t of [0, 2, 4, 6]) { const tx = el('text', { x: 2, y: g.y(t) - 2, fill: '#848f96', 'font-size': 8 }); tx.textContent = `${t}°`; svg.append(tx); }
+  data.periods.forEach((p, i) => { const tx = el('text', { x: g.groups[i].x + g.groups[i].w / 2, y: H - 1, fill: '#848f96', 'font-size': 8, 'text-anchor': 'middle' }); tx.textContent = p.id.replace('-', '–'); svg.append(tx); });
 
   const pick = $('#future-pick'), rows = $('#future-rows');
   let selected = 'ssp245';

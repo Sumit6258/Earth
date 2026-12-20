@@ -6,6 +6,7 @@ import { initDataPanels } from './ui/data-panels';
 import { cesiumHref, clampThreeAlt } from './app/links';
 import { initStory } from './story';
 import { initShare, readEnv, restoreShared } from './ui/share';
+import { initCanvasLabel, maxTransitionMs } from './ui/a11y';
 
 type Tier = 'high' | 'balanced' | 'performance';
 const TIERS: Record<Tier, { tex: string[]; dpr: number; lonSeg: number; latSeg: number; atmoView: number; atmoLight: number }> = {
@@ -44,7 +45,7 @@ if (params.get('test') === '1') {
     story: () => (storyApi ? { chapter: storyApi.controller.chapterId, progress: storyApi.controller.progress, mode: document.documentElement.dataset.mode, ...storyApi.stats() } : undefined),
     shareUrl: () => shareApi?.url() ?? location.href,
     quality: () => tier,
-    motion: () => ({ reduced, autoRotateRate: reduced ? 0 : TIME_RATE, maxTransitionMs: reduced ? 0 : 1500 }),
+    motion: () => ({ reduced, autoRotateRate: reduced ? 0 : TIME_RATE, maxTransitionMs: maxTransitionMs() }),
   };
 }
 
@@ -84,6 +85,7 @@ function showFallback(reason: string) {
 }
 
 async function boot() {
+  initCanvasLabel();
   const mf = await loadManifest().catch(() => ({ textures: [] }) as Manifest);
   const manifest = mf.textures;
   fillTable(manifest, mf.datasets);

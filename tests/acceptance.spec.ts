@@ -308,6 +308,7 @@ test('AC-14 layout, touch and tap targets hold up on the current viewport @M6', 
     .filter((el) => { const r = el.getBoundingClientRect(); return r.width < min || r.height < min; })
     .map((el) => `${el.tagName.toLowerCase()}[${el.getAttribute('data-testid') ?? el.textContent?.trim().slice(0, 20)}]`), mobile ? 44 : 24);
   expect(small, `controls below ${mobile ? 44 : 24}px`).toEqual([]);
+  await page.getByTestId('mode-toggle').click();   // dragging rotates the planet in free exploration; in the story a drag scrolls the page (D16)
   const before = await E.rig(page);
   const vp = page.viewportSize()!;
   const from = { x: vp.width * 0.7, y: vp.height * 0.5 }, to = { x: vp.width * 0.3, y: vp.height * 0.5 };
