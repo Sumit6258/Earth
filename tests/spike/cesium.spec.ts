@@ -273,6 +273,29 @@ test('L-02 the temperature layer follows the shared timeline, hands frames to th
   expect(gate.errors()).toEqual([]);
 });
 
+test("L-02b without a map the temperature layer still gives NASA's global means, and says why there is no map @M7", async ({ page }, info) => {
+  test.skip(process.env.EARTH_DATA_MODE !== 'nogrid', 'runs against a build whose 2x2 grid could not be read');
+  const gate = attachGates(page);
+  await page.goto('/?test=1&q=performance', { waitUntil: 'domcontentloaded' });
+  await openPanels(page);
+  const t = page.getByTestId('temp-panel');
+  await expect(t).toBeVisible();
+  await expect(t).toHaveAttribute('data-map', 'no');
+  await expect(t.getByTestId('map-unavailable')).toContainText(/map is unavailable/);
+  await expect(t.getByTestId('temp-on')).toBeHidden();
+  const meta = await (await page.request.get('/data/gistemp-annual.json')).json() as { hasGrid: boolean; years: number[]; global: { year: number; anomaly: number }[] };
+  expect(meta.hasGrid).toBe(false);
+  expect((await page.request.get('/data/gistemp-annual.bin')).status(), 'no map file is published').toBe(404);
+  await page.getByTestId('timeline-slider').fill('1990');
+  await expect(t.getByTestId('observation-date')).toHaveText('1990');
+  await expect(t.locator('#temp-val')).toContainText(Math.abs(meta.global.find((x) => x.year === 1990)!.anomaly).toFixed(2));
+  await expect(t.getByTestId('legend-units')).toContainText(/global mean/);
+  expect(await t.getAttribute('data-frame-year')).toBe('');
+  expect(await t.getByTestId('source-link').getAttribute('href')).toMatch(/^https:\/\/data\.giss\.nasa\.gov/);
+  await shot(page, info, 'L-02b-no-map');
+  expect(gate.errors()).toEqual([]);
+});
+
 test('L-04 the scenarios panel: labelled projection, the IPCC numbers, honest gaps, and the timeline shows where observation ends @M4', async ({ page }, info) => {
   const gate = attachGates(page);
   await page.goto('/?test=1&q=performance', { waitUntil: 'domcontentloaded' });

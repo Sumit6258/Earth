@@ -49,7 +49,7 @@
     #panels { position: fixed; right: clamp(16px, 3vw, 40px); top: clamp(16px, 3vw, 40px); width: min(320px, 90vw); display: flex; flex-direction: column; gap: .6rem; pointer-events: none; }
     #panels > aside { pointer-events: auto; background: #000d; padding: .7rem .9rem; font-size: 11px; }
     #temp h2 { margin: 0 0 .5rem; font: 300 11px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; }
-    #temp p, #temp label { margin: .3rem 0; color: #c3cace; display: block; } #temp a { color: #e8ebed; } #temp-yr { font-size: 15px; font-weight: 400; } #temp-kind { color: #9aa4ab; letter-spacing: .12em; font-size: 10px; } #temp-note { color: #e08a2e; }
+    #temp p, #temp label { margin: .3rem 0; color: #c3cace; display: block; } #temp a { color: #e8ebed; } #temp-yr { font-size: 15px; font-weight: 400; } #temp-kind { color: #9aa4ab; letter-spacing: .12em; font-size: 10px; } #temp-note, #temp-gridnote { color: #e08a2e; }
     #temp-ramp { height: 8px; margin-top: .3rem; } #temp-ticks { display: flex; justify-content: space-between; color: #9aa4ab; font-size: 10px; margin: .15rem 0 .3rem; }
     #panels { max-height: calc(100vh - 2 * clamp(16px, 3vw, 40px) - 6rem); overflow-y: auto; scrollbar-width: thin; } /* leaves the corner for the mode button and the sources table */
     #future h2 { margin: 0 0 .5rem; font: 300 11px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; }
@@ -239,7 +239,8 @@
       <label><input id="temp-on" data-testid="temp-on" type="checkbox"> Show on the globe</label>
       <p id="temp-read"><b id="temp-yr" data-testid="observation-date"></b> <span id="temp-val"></span> <span id="temp-kind" data-testid="kind-badge" data-kind="observed">OBSERVED</span></p>
       <p id="temp-note" data-testid="coverage-note" hidden></p>
-      <div data-testid="legend"><div id="temp-ramp"></div><div id="temp-ticks"><span id="temp-min"></span><span>0</span><span id="temp-max"></span></div><span data-testid="legend-units">annual mean temperature anomaly vs 1951–1980, °C; 2°×2° cells, no overlay where there is no data</span></div>
+      <p id="temp-gridnote" data-testid="map-unavailable" hidden></p>
+      <div data-testid="legend"><div id="temp-ramp"></div><div id="temp-ticks"><span id="temp-min"></span><span>0</span><span id="temp-max"></span></div><span id="temp-legend-units" data-testid="legend-units">annual mean temperature anomaly vs 1951–1980, °C; 2°×2° cells, no overlay where there is no data</span></div>
       <p><a data-testid="source-link" href="https://data.giss.nasa.gov/gistemp/" rel="noopener">NASA GISS Surface Temperature Analysis (GISTEMP v4)</a></p>
     </div>
   </aside>

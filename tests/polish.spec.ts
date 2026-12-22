@@ -174,7 +174,8 @@ test('P-06 the self-check walks the story on this device, verifies every chapter
   expect(report, 'no failed check').not.toContain('✘');
   const w = /warming-world.*year (\d{4}) → (\d{4})/.exec(report);                 // the warming chapter really played the record (sampled at 25% and 92% of the chapter)
   expect(w, 'the warming chapter reports its years').not.toBeNull();
-  expect(Number(w![1])).toBeLessThan(1935); expect(Number(w![2])).toBe(2023);
+  const last = ((await (await page.request.get('/data/gistemp-annual.json')).json()) as { years: number[] }).years.at(-1)!;
+  expect(Number(w![1])).toBeLessThan(1935); expect(Number(w![2])).toBe(last);
   expect(report).toMatch(/timeline: projection/);                      // and the futures chapter really switched the timeline
   expect(report).toMatch(/ending text visible: yes/);
   expect(report).toMatch(/frame rate while scrolling the story: median [\d.]+ ms/);

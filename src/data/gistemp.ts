@@ -1,15 +1,23 @@
 export interface GistempMeta {
   years: number[]; nLat: number; nLon: number; cellDeg: number; baseline: string; units: string; retrievedAt: string;
+  /** false when the 2×2° grid could not be read: the global means still work, the map does not. */
+  hasGrid?: boolean; gridNote?: string;
   global: { year: number; anomaly: number | null }[]; globalNote: string;
   source: { name: string; url: string; citation: string; license: string };
 }
 export interface Gistemp { meta: GistempMeta; frames: Uint8Array }
 export type TemperatureReading = { kind: 'observed'; year: number; globalMean: number | null } | { kind: 'none'; reason: string };
 
+export const hasMap = (g: Gistemp) => g.meta.hasGrid !== false && g.frames.length > 0;
+
 export async function loadGistemp(): Promise<Gistemp> {
-  const [m, b] = await Promise.all([fetch('data/gistemp-annual.json'), fetch('data/gistemp-annual.bin')]);
-  if (!m.ok || !b.ok) throw new Error(`temperature data HTTP ${m.status}/${b.status}`);
-  const meta = (await m.json()) as GistempMeta, frames = new Uint8Array(await b.arrayBuffer());
+  const m = await fetch('data/gistemp-annual.json');
+  if (!m.ok) throw new Error(`temperature data HTTP ${m.status}`);
+  const meta = (await m.json()) as GistempMeta;
+  if (meta.hasGrid === false) return { meta, frames: new Uint8Array(0) };   // global means only
+  const b = await fetch('data/gistemp-annual.bin');
+  if (!b.ok) throw new Error(`temperature map HTTP ${b.status}`);
+  const frames = new Uint8Array(await b.arrayBuffer());
   if (frames.length !== meta.years.length * meta.nLat * meta.nLon) throw new Error('the temperature data is incomplete');
   return { meta, frames };
 }
@@ -19,7 +27,7 @@ export const decodeAnomaly = (byte: number) => (byte === 0 ? null : (byte - 128)
 
 export function frameFor(g: Gistemp, year: number): Uint8Array | null {
   const i = g.meta.years.indexOf(year), n = g.meta.nLat * g.meta.nLon;
-  return i < 0 ? null : g.frames.subarray(i * n, (i + 1) * n);
+  return i < 0 || !hasMap(g) ? null : g.frames.subarray(i * n, (i + 1) * n);
 }
 
 /** The anomaly in the grid cell containing a point, or null (no data, or no such year). */

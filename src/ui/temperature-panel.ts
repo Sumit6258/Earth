@@ -1,4 +1,4 @@
-import { loadGistemp, frameFor, temperatureAtYear, type Gistemp } from '../data/gistemp';
+import { loadGistemp, frameFor, hasMap, temperatureAtYear, type Gistemp } from '../data/gistemp';
 import { rampCss, RAMP_RANGE } from '../data/ramp';
 import type { ManifestLike } from '../data/manifest';
 import type { TimeStore } from '../app/time';
@@ -15,9 +15,18 @@ export async function initTemperature(mf: ManifestLike, time: TimeStore, hooks: 
   let g: Gistemp;
   try { g = await loadGistemp(); } catch (e) { return fail(e instanceof Error ? e.message : String(e)); }
   body.hidden = false;
-  $('#temp-ramp').style.background = rampCss();
-  $('#temp-min').textContent = `−${RAMP_RANGE}`; $('#temp-max').textContent = `+${RAMP_RANGE} °C`;
+  const map = hasMap(g);
+  panel.dataset.map = map ? 'yes' : 'no';
   const box = $<HTMLInputElement>('#temp-on');
+  if (map) {
+    $('#temp-ramp').style.background = rampCss();
+    $('#temp-min').textContent = `−${RAMP_RANGE}`; $('#temp-max').textContent = `+${RAMP_RANGE} °C`;
+  } else {
+    // honest degradation: the numbers are NASA's published table, there is simply no map to draw
+    box.closest('label')!.hidden = true; $('#temp-ramp').hidden = true; $('#temp-ticks').hidden = true;
+    $('#temp-legend-units').textContent = 'annual global mean temperature anomaly vs 1951–1980, °C (NASA Land-Ocean Temperature Index)';
+    const gn = $('#temp-gridnote'); gn.hidden = false; gn.textContent = g.meta.gridNote || 'The map is unavailable.';
+  }
   const ys = g.meta.years;
   const render = (year: number) => {
     const r = temperatureAtYear(g, year);

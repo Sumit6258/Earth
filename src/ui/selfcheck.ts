@@ -46,7 +46,10 @@ export async function runSelfCheck(env: CheckEnv, o: { holdMs?: number; walkMs?:
       const camOk = !!r && dlon(r.lon, want.lon) < 0.6 && Math.abs(r.lat - want.lat) < 0.6 && Math.abs(r.alt / want.alt - 1) < 0.03;
       ok = ok && camOk;
       bits.push(r ? `camera ${lonS(r.lon)} ${latS(r.lat)} ${Math.round(r.alt / 1000)} km (declared ${lonS(want.lon)} ${latS(want.lat)} ${Math.round(want.alt / 1000)} km)` : 'camera: no stage');
-      if (sec.dataset.layer === 'temperature') { const sent = !!$('#temp').dataset.frameYear; bits.push(`temperature map handed to the globe: ${sent ? 'yes' : 'NO'}`); ok = ok && sent; }
+      if (sec.dataset.layer === 'temperature') {
+        if ($('#temp').dataset.map === 'no') bits.push(`temperature map unavailable (${env.manifest.unavailable?.temperature_map ?? 'see data sets'}); global means only`);
+        else { const sent = !!$('#temp').dataset.frameYear; bits.push(`temperature map handed to the globe: ${sent ? 'yes' : 'NO'}`); ok = ok && sent; }
+      }
       await jump(sec, 0.92); const b = yearNow();
       const forward = Number.isFinite(a) && Number.isFinite(b) && b - a > 10;
       bits.push(`year ${a} → ${b}${forward ? '' : ' (did not advance)'}`); ok = ok && forward;
