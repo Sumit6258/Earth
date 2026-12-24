@@ -2,7 +2,7 @@
 
 > **Educational use only.** This repository is published so people can study how it is built. EARTH (earth.sumitsuman.com) is a **privately owned project of Sumit Suman**. The code, design, text and compiled site are © 2026 Sumit Suman, all rights reserved. No permission is given to copy, redistribute, deploy or commercialise any part of it; see [LICENSE](LICENSE). The run instructions below are written for the owner; anyone else may follow them only to study the project on their own computer.
 
-An interactive, data-driven Earth for `earth.sumitsuman.com`. Status: **M7a (real imagery, clouds, night lights, scattering atmosphere; CO₂, temperature (NASA global means, map optional) and IPCC scenario layers; a five-chapter scroll story with GSAP + ScrollTrigger; share links and a social card; accessibility pass; an in-page self-check)**.
+An interactive, data-driven Earth for `earth.sumitsuman.com`. Status: **M8a (real imagery, clouds, night lights, scattering atmosphere; CO₂, temperature, Arctic sea ice, world forest area and IPCC scenario layers; a seven-chapter scroll story with GSAP + ScrollTrigger; share links and a social card; accessibility pass; an in-page self-check)**.
 
 - How to run and deploy it (owner): [`docs/RUNBOOK.md`](docs/RUNBOOK.md)
 - The full plan, decisions and acceptance rules: [`docs/KICKOFF.md`](docs/KICKOFF.md)

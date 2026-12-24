@@ -87,7 +87,7 @@ test('S-05 scrolling plays the story: the camera flies between chapters, the rec
   await page.evaluate(() => { (window as unknown as { __prevented: number }).__prevented = 0; addEventListener('wheel', (e) => { if (e.defaultPrevented) (window as unknown as { __prevented: number }).__prevented++; }, { passive: true }); });
   const alt0 = (await hook(page).rig()).alt;
   const seen: string[] = [], years: number[] = [];
-  let checkedAir = false, checkedTemp = false, checkedFuture = false;
+  let checkedAir = false, checkedTemp = false, checkedFuture = false, checkedIce = false, checkedForest = false;
   for (let k = 0; k < 900; k++) {
     await page.mouse.wheel(0, 100);
     await page.waitForTimeout(35);
@@ -109,17 +109,29 @@ test('S-05 scrolling plays the story: the camera flies between chapters, the rec
       expect(Math.abs(r.lon - -155.58)).toBeLessThan(0.5); expect(Math.abs(r.lat - 19.54)).toBeLessThan(0.5); expect(r.alt).toBeLessThan(2_700_000);
       await expect(page.locator('#story section[data-chapter="the-air"] [data-story-line]')).toContainText(/ppm at Mauna Loa/);
     }
-    if (s.chapter === 'futures' && !checkedFuture && s.progress > 0.85) {
+    if (s.chapter === 'frozen-frontier' && !checkedIce && s.progress > 0.9) {
+      checkedIce = true;
+      const r = await hook(page).rig();
+      expect(r.lat).toBeGreaterThan(75); expect(r.alt).toBeLessThan(6_000_000);                     // over the Arctic
+      await expect(page.locator('#story section[data-chapter="frozen-frontier"] [data-story-line]')).toContainText(/Arctic sea ice in September: [\d.]+ million km²/);
+      await expect(page.getByTestId('series-panel-seaice')).toBeVisible();
+    }
+    if (s.chapter === 'vanishing-green' && !checkedForest && s.progress > 0.9) {
+      checkedForest = true;
+      await expect(page.locator('#story section[data-chapter="vanishing-green"] [data-story-line]')).toContainText(/World forest area: [\d.]+ million km²/);
+      await expect(page.getByTestId('series-panel-forest')).toBeVisible();
+    }
+    if (s.chapter === 'future' && !checkedFuture && s.progress > 0.85) {
       checkedFuture = true;
       await expect(page.getByTestId('timeline'), 'past the last observation the timeline must look like a projection').toHaveAttribute('data-kind', 'projection');
-      await expect(page.locator('#story section[data-chapter="futures"] [data-story-line]')).toContainText(/SSP2-4\.5 \+2\.7 °C/);
-      await expect(page.locator('#story section[data-chapter="futures"] [data-story-line]')).toContainText(/sea level/);
+      await expect(page.locator('#story section[data-chapter="future"] [data-story-line]')).toContainText(/SSP2-4\.5 \+2\.7 °C/);
+      await expect(page.locator('#story section[data-chapter="future"] [data-story-line]')).toContainText(/sea level/);
       await expect(page.getByTestId('future-panel')).toBeVisible();
     }
-    if (s.chapter === 'a-choice' && s.progress > 0.6) break;
+    if (s.chapter === 'choice' && s.progress > 0.6) break;
   }
-  expect(seen).toEqual(['living-planet', 'warming-world', 'the-air', 'futures', 'a-choice']);
-  expect(checkedTemp && checkedAir && checkedFuture).toBe(true);
+  expect(seen).toEqual(['living-planet', 'warming-world', 'the-air', 'frozen-frontier', 'vanishing-green', 'future', 'choice']);
+  expect(checkedTemp && checkedAir && checkedIce && checkedForest && checkedFuture).toBe(true);
   expect(years.length, 'the year must actually play through the record').toBeGreaterThan(15);
   expect(years[0], 'the record starts at its first year').toBeLessThan(1900);
   expect(years[years.length - 1], 'and runs to its last').toBeGreaterThan(2015);
@@ -219,6 +231,7 @@ async function openPanels(page: import('@playwright/test').Page) {
   if ((await page.evaluate(() => document.documentElement.dataset.mode)) === 'story') await page.getByTestId('mode-toggle').click();
   const toggle = page.getByTestId('panels-toggle');
   if (await toggle.isVisible()) await toggle.click();
+  await page.evaluate(() => document.querySelectorAll<HTMLElement>('#panels .fold[aria-expanded="false"]').forEach((b) => b.click()));   // panels start folded in free exploration
 }
 
 test('L-01 the CO2 panel follows the shared timeline with real NOAA values, units, source and honest limits @M3', async ({ page }, info) => {
@@ -293,6 +306,52 @@ test("L-02b without a map the temperature layer still gives NASA's global means,
   expect(await t.getAttribute('data-frame-year')).toBe('');
   expect(await t.getByTestId('source-link').getAttribute('href')).toMatch(/^https:\/\/data\.giss\.nasa\.gov/);
   await shot(page, info, 'L-02b-no-map');
+  expect(gate.errors()).toEqual([]);
+});
+
+test('L-05 sea ice and forest area: real records as foldable panels, honest outside their years, and each in its own chapter only if its data loaded @M8', async ({ page }, info) => {
+  const gate = attachGates(page);
+  await page.goto('/?test=1&q=performance', { waitUntil: 'domcontentloaded' });
+  await openPanels(page);
+  for (const [id, series, firstYear, re] of [['seaice', 'seaice', 1979, /million km²/], ['forest', 'forest', 1990, /million km²/]] as const) {
+    const p = page.getByTestId(`series-panel-${id}`);
+    await expect(p).toBeVisible();
+    const data = await (await page.request.get(`/data/series-${series}.json`)).json() as { years: number[]; values: number[]; decimals: number };
+    const y = data.years[Math.floor(data.years.length / 2)];
+    await page.getByTestId('timeline-slider').fill(String(y));
+    await expect(p.getByTestId('observation-date')).toHaveText(String(y));
+    await expect(p.locator('.s-val')).toContainText(data.values[data.years.indexOf(y)].toFixed(data.decimals));
+    expect(await p.getByTestId('kind-badge').getAttribute('data-kind')).toBe('observed');
+    await expect(p.getByTestId('legend-units')).toContainText(re);
+    expect(await p.getByTestId('source-link').getAttribute('href')).toMatch(/^https:\/\//);
+    await page.getByTestId('timeline-slider').fill(String(firstYear - 5));                        // before the record: say so, claim nothing
+    await expect(p.getByTestId('coverage-note')).toContainText(new RegExp(`before ${firstYear}`));
+    await expect(p.getByTestId('kind-badge')).toBeHidden();
+    await page.getByTestId('timeline-slider').fill(String(data.years.at(-1)! + 1));               // after it
+    await expect(p.getByTestId('coverage-note')).toContainText(/latest year in this record/);
+  }
+  // folding: a folded panel keeps only its title; the title is a real button
+  const ice = page.getByTestId('series-panel-seaice'), btn = ice.locator('button.fold');
+  await expect(btn).toHaveAttribute('aria-expanded', 'true');
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-expanded', 'false');
+  await expect(ice.getByTestId('legend-units')).toBeHidden();
+  await btn.click();
+  await expect(ice.getByTestId('legend-units')).toBeVisible();
+  await shot(page, info, 'L-05-series-panels');
+  expect(gate.errors()).toEqual([]);
+});
+
+test('L-05b a chapter whose data did not load is simply not in the story @M8', async ({ page }) => {
+  test.skip(process.env.EARTH_DATA_MODE !== 'noseries', 'runs against a build where the sea-ice and forest sources failed');
+  const gate = attachGates(page);
+  await page.goto('/?test=1&q=performance', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!(window as unknown as { __EARTH__?: { story?(): unknown } }).__EARTH__?.story?.(), null, { timeout: 60_000 });
+  const ids = await page.locator('#story section[data-chapter]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.chapter));
+  expect(ids).toEqual(['living-planet', 'warming-world', 'the-air', 'future', 'choice']);       // no empty chapters
+  await expect(page.locator('#chapter-rail [data-nav]')).toHaveCount(5);
+  await openPanels(page);
+  await expect(page.getByTestId('series-panel-seaice').getByTestId('layer-unavailable')).toContainText(/Temporarily unavailable \(/);
   expect(gate.errors()).toEqual([]);
 });
 

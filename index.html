@@ -51,6 +51,13 @@
     #temp h2 { margin: 0 0 .5rem; font: 300 11px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; }
     #temp p, #temp label { margin: .3rem 0; color: #c3cace; display: block; } #temp a { color: #e8ebed; } #temp-yr { font-size: 15px; font-weight: 400; } #temp-kind { color: #9aa4ab; letter-spacing: .12em; font-size: 10px; } #temp-note, #temp-gridnote { color: #e08a2e; }
     #temp-ramp { height: 8px; margin-top: .3rem; } #temp-ticks { display: flex; justify-content: space-between; color: #9aa4ab; font-size: 10px; margin: .15rem 0 .3rem; }
+    .fold { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 24px; padding: 0; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+    .fold::after { content: '▾'; color: #848f96; margin-left: .6rem; } .fold[aria-expanded=false]::after { content: '▸'; }
+    html[data-mode=explore] #panels .folded > :not(h2) { display: none; }
+    html[data-mode=story] .fold { pointer-events: none; } html[data-mode=story] .fold::after { content: none; }
+    .series h2 { margin: 0 0 .5rem; font: 300 11px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; }
+    .series p { margin: .3rem 0; color: #c3cace; } .series a { color: #e8ebed; }
+    .s-chart { width: 100%; height: auto; display: block; margin: .4rem 0; } .s-year { font-size: 15px; font-weight: 400; } .s-kind { color: #9aa4ab; letter-spacing: .12em; font-size: 10px; } .s-note { color: #e08a2e; } .s-method { color: #848f96; font-size: 10px; }
     #panels { max-height: calc(100vh - 2 * clamp(16px, 3vw, 40px) - 6rem); overflow-y: auto; scrollbar-width: thin; } /* leaves the corner for the mode button and the sources table */
     #future h2 { margin: 0 0 .5rem; font: 300 11px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #9aa4ab; }
     #future p { margin: .3rem 0; color: #c3cace; } #future a { color: #e8ebed; }
@@ -89,7 +96,7 @@
     summary { display: flex; align-items: center; min-height: 24px; }
     #share-url { min-height: 30px; }
     @media (max-width: 1100px), (pointer: coarse) {
-      #actions button, #share-copy, #diag button, #explore, #panels-toggle, summary { min-height: 44px; } #actions button { min-width: 44px; }
+      #actions button, #share-copy, #diag button, #explore, #panels-toggle, summary, .fold { min-height: 44px; } #actions button { min-width: 44px; }
       input[type=checkbox], input[type=radio] { width: 44px; height: 44px; }
       input[type=range] { height: 44px; } #share-url { min-height: 44px; }
       a[href] { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
@@ -128,18 +135,16 @@
     #share-msg { grid-column: 1 / -1; color: #9aa4ab; font-size: 10px; min-height: 1.2em; }
     html[data-mode=explore] #story, html[data-mode=explore] #chapter-rail { display: none; }
     /* instruments: the data panels appear only in the chapter that is about them */
-    html[data-mode=story] #panels, html[data-mode=story] #panels-toggle, html[data-mode=story] #timeline { display: none; }
-    html[data-mode=story] body[data-chapter=warming-world] #panels, html[data-mode=story] body[data-chapter=the-air] #panels, html[data-mode=story] body[data-chapter=futures] #panels { display: flex; }
-    html[data-mode=story] body[data-chapter=warming-world] #co2, html[data-mode=story] body[data-chapter=the-air] #temp { display: none; }
-    html[data-mode=story] body:not([data-chapter=futures]) #future, html[data-mode=story] body[data-chapter=futures] #temp, html[data-mode=story] body[data-chapter=futures] #co2 { display: none; }
-    html[data-mode=story] body[data-chapter=warming-world] #timeline, html[data-mode=story] body[data-chapter=the-air] #timeline, html[data-mode=story] body[data-chapter=futures] #timeline { display: block; }
+    html[data-mode=story] #panels, html[data-mode=story] #panels-toggle, html[data-mode=story] #timeline, html[data-mode=story] #panels > aside { display: none; }
+    html[data-mode=story] body[data-panel] #panels { display: flex; } html[data-mode=story] body[data-panel] #timeline { display: block; }
+    html[data-mode=story] body[data-panel=temp] #temp, html[data-mode=story] body[data-panel=co2] #co2, html[data-mode=story] body[data-panel=s-seaice] #s-seaice, html[data-mode=story] body[data-panel=s-forest] #s-forest, html[data-mode=story] body[data-panel=future] #future { display: block; }
     html[data-mode=story] #timeline div, html[data-mode=story] #timeline small, html[data-mode=story] #temp label, html[data-mode=story] #future-pick { display: none; }
     html[data-mode=story] #timeline { pointer-events: none; }
     /* the opening's text belongs to the first chapter; the notice line stays */
     header, footer article, #build, #zoom-row { transition: opacity .6s ease; }
     html[data-mode=story] body:not([data-chapter=living-planet]) header { opacity: 0; visibility: hidden; }
     html[data-mode=story] body:not([data-chapter=living-planet]) footer article, html[data-mode=story] body:not([data-chapter=living-planet]) #build, html[data-mode=story] body:not([data-chapter=living-planet]) #zoom-row { display: none; }
-    html[data-mode=story] body[data-chapter=a-choice] #actions button { background: none; border-color: transparent; }
+    html[data-mode=story] body[data-chapter=choice] #actions button { background: none; border-color: transparent; }
     @media (max-width: 1100px) {
       #chapter-rail { display: none; }
       #actions { bottom: 5rem; right: 12px; } #share .long { display: none; } #share .short { display: inline; font-size: 13px; letter-spacing: 0; }
@@ -179,28 +184,42 @@
     <section class="chapter" id="chapter-1" data-chapter="living-planet" data-title="The planet" data-cam-lon="20" data-cam-lat="15" data-cam-alt="14000000" style="--len: 130vh">
       <div class="stick"><div class="cue">Scroll to begin ↓</div></div>
     </section>
-    <section class="chapter" data-chapter="warming-world" data-title="A warming world" data-cam-lon="20" data-cam-lat="20" data-cam-alt="9500000" data-years="temperature" data-layer="temperature" style="--len: 520vh">
+    <section class="chapter" data-chapter="warming-world" data-panel="temp" data-title="A warming world" data-cam-lon="20" data-cam-lat="20" data-cam-alt="9500000" data-years="temperature" data-layer="temperature" style="--len: 520vh">
       <div class="stick"><div>
         <h2>A warming world</h2>
         <p>NASA turns weather-station and ocean measurements into a map for every year since 1880. Blue is cooler than the 1951–1980 average, red is warmer. Where there is no colour, there is no data.</p>
         <p class="line" data-story-line></p>
       </div></div>
     </section>
-    <section class="chapter" data-chapter="the-air" data-title="The air" data-cam-lon="-155.58" data-cam-lat="19.54" data-cam-alt="2600000" data-years="co2" style="--len: 420vh">
+    <section class="chapter" data-chapter="the-air" data-panel="co2" data-title="The air" data-cam-lon="-155.58" data-cam-lat="19.54" data-cam-alt="2600000" data-years="co2" style="--len: 420vh">
       <div class="stick"><div>
         <h2>The air</h2>
         <p>Since 1958 an observatory 3,397 m up Mauna Loa, in Hawaii, has measured the carbon dioxide in the air. This is that record.</p>
         <p class="line" data-story-line></p>
       </div></div>
     </section>
-    <section class="chapter" data-chapter="futures" data-title="Possible futures" data-cam-lon="20" data-cam-lat="15" data-cam-alt="14000000" data-years="scenarios" style="--len: 480vh">
+    <section class="chapter" data-chapter="frozen-frontier" data-panel="s-seaice" data-title="Frozen frontier" data-cam-lon="-40" data-cam-lat="80" data-cam-alt="5500000" data-years="series:seaice" style="--len: 420vh">
+      <div class="stick"><div>
+        <h2>Frozen frontier</h2>
+        <p>At the top of the world the sea freezes and melts with the seasons. Each September the ice is at its smallest, and satellites measure how much is left.</p>
+        <p class="line" data-story-line></p>
+      </div></div>
+    </section>
+    <section class="chapter" data-chapter="vanishing-green" data-panel="s-forest" data-title="Vanishing green" data-cam-lon="-60" data-cam-lat="-3" data-cam-alt="8500000" data-years="series:forest" style="--len: 380vh">
+      <div class="stick"><div>
+        <h2>Vanishing green</h2>
+        <p>The UN Food and Agriculture Organization counts the world’s forest. The figure is net: forest cleared, minus forest that has regrown or been planted.</p>
+        <p class="line" data-story-line></p>
+      </div></div>
+    </section>
+    <section class="chapter" data-chapter="future" data-panel="future" data-title="Possible futures" data-cam-lon="20" data-cam-lat="15" data-cam-alt="14000000" data-years="scenarios" style="--len: 480vh">
       <div class="stick"><div>
         <h2>Possible futures</h2>
         <p>These are not predictions. The IPCC describes what global temperature could do along three different paths of emissions. Orange marks projection, not observation.</p>
         <p class="line" data-story-line></p>
       </div></div>
     </section>
-    <section class="chapter" data-chapter="a-choice" data-title="A choice" data-cam-lon="20" data-cam-lat="15" data-cam-alt="14000000" data-ending style="--len: 260vh">
+    <section class="chapter" data-chapter="choice" data-title="A choice" data-cam-lon="20" data-cam-lat="15" data-cam-alt="14000000" data-ending style="--len: 260vh">
       <div class="stick"><div class="ending"><p>There is no Planet B.</p><small>The future is still ours to shape.</small></div></div>
     </section>
   </div>

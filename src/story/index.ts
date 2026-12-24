@@ -4,22 +4,30 @@ import type { Co2Data } from '../data/co2';
 import type { Gistemp } from '../data/gistemp';
 import type { Ar6Data } from '../data/ar6';
 import { fromQuery } from '../app/deeplink';
-import { StoryController } from './controller';
+import type { SeriesData } from '../data/series';
+import { StoryController, spanFor } from './controller';
 
 export interface StoryOptions {
-  time: TimeStore; setRig(r: CameraRig): void; gistemp: Gistemp | null; co2: Co2Data | null; ar6: Ar6Data | null; observedMax: number | null;
+  time: TimeStore; setRig(r: CameraRig): void; gistemp: Gistemp | null; co2: Co2Data | null; ar6: Ar6Data | null; observedMax: number | null; series: Record<string, SeriesData>;
   engine: 'gsap' | 'native'; reduced: boolean;
 }
 
 /** Starts the scroll story if the page has chapters. Falls back to native scroll events if GSAP cannot load, and says so in stats(). */
 export async function initStory(o: StoryOptions) {
-  const sections = [...document.querySelectorAll<HTMLElement>('#story [data-chapter]')];
+  // A chapter is only in the story if the data behind it really loaded: no empty chapters, no invented numbers.
+  const kindOf = (el: HTMLElement) => el.dataset.years as NonNullable<import('./chapters').Chapter['years']> | undefined;
+  const sections = [...document.querySelectorAll<HTMLElement>('#story [data-chapter]')].filter((el) => {
+    const k = kindOf(el);
+    if (!k || spanFor(o, k)) return true;
+    el.remove();
+    return false;
+  });
   if (!sections.length) return null;
   const setTemperature = (on: boolean) => {
     const box = document.querySelector<HTMLInputElement>('#temp-on');
     if (box && box.checked !== on) { box.checked = on; box.dispatchEvent(new Event('change')); }
   };
-  const ctl = new StoryController({ sections, time: o.time, root: document.body, setRig: o.setRig, setTemperature, gistemp: o.gistemp, co2: o.co2, ar6: o.ar6, observedMax: o.observedMax,
+  const ctl = new StoryController({ sections, time: o.time, root: document.body, setRig: o.setRig, setTemperature, gistemp: o.gistemp, co2: o.co2, ar6: o.ar6, observedMax: o.observedMax, series: o.series,
     onChapter: (id) => document.querySelectorAll<HTMLElement>('#chapter-rail [data-nav]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.nav === id))) });
   const update = (y: number) => ctl.update(y);
   let engine = 'native';

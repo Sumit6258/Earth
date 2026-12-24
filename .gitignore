@@ -16,3 +16,4 @@ public/data/co2-mlo.json
 public/data/gistemp-annual.*
 public/data/ar6-scenarios.json
 public/og.jpg
+public/data/series-*.json

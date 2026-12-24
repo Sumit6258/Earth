@@ -103,7 +103,7 @@ async function boot() {
   const dp = await panels;
   restoreShared(shared, dp.time, dp.yearRange); // a shared free-exploration state (or a view carried over from the Cesium page) opens in free exploration, as it was left
   if (shared.lat !== undefined) document.documentElement.dataset.mode = 'explore';
-  storyApi = await initStory({ time: dp.time, setRig: (r) => stage?.setRig(r), gistemp: dp.gistemp, co2: dp.co2, ar6: dp.ar6, observedMax: dp.observedMax, engine: params.get('engine') === 'native' ? 'native' : 'gsap', reduced });
+  storyApi = await initStory({ time: dp.time, setRig: (r) => stage?.setRig(r), gistemp: dp.gistemp, co2: dp.co2, ar6: dp.ar6, observedMax: dp.observedMax, series: dp.series, engine: params.get('engine') === 'native' ? 'native' : 'gsap', reduced });
   shareApi = initShare(() => readEnv(dp.time, () => { const r = stage?.rig(); return r ? { lon: r.lon, lat: r.lat, alt: r.alt } : null; }));
   initSelfCheck({
     story: () => (storyApi ? { chapter: storyApi.controller.chapterId, progress: storyApi.controller.progress, ...storyApi.stats() } : undefined),

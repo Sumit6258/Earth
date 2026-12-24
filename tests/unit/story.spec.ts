@@ -5,7 +5,7 @@ const chapters: Chapter[] = [
   { id: 'living-planet', cam: { lon: 20, lat: 15, alt: 14e6 } },
   { id: 'warming-world', cam: { lon: 20, lat: 20, alt: 9.5e6 }, years: 'temperature', layer: 'temperature' },
   { id: 'the-air', cam: { lon: -155.58, lat: 19.54, alt: 2.6e6 }, years: 'co2' },
-  { id: 'a-choice', cam: { lon: 20, lat: 15, alt: 14e6 }, ending: true },
+  { id: 'choice', cam: { lon: 20, lat: 15, alt: 14e6 }, ending: true },
 ];
 
 test('U-16 story camera: continuous across chapters, flies in then holds, comes home @M2', () => {
