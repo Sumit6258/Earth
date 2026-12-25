@@ -11,7 +11,7 @@ for (const s of SOURCES) {
     const { rows, file } = await s.load(process.env);
     const now = new Date().toISOString();
     const years = rows.map((r) => r.year), values = rows.map((r) => Math.round(r.value * 10000) / 10000);
-    fs.writeFileSync(`public/data/series-${s.id}.json`, JSON.stringify({ id: s.id, title: s.title, label: s.label, unit: s.unit, decimals: s.decimals, extreme: s.extreme, note: s.note, years, values, retrievedAt: now, source: { ...s.source, file } }));
+    fs.writeFileSync(`public/data/series-${s.id}.json`, JSON.stringify({ id: s.id, title: s.title, label: s.label, unit: s.unit, decimals: s.decimals, extreme: s.extreme, signed: !!s.signed, baseline: s.baseline ?? '', note: s.note, years, values, retrievedAt: now, source: { ...s.source, file } }));
     const m = readManifest();
     const entry = { id: `series-${s.id}`, title: s.title, source: s.source.name, url: s.source.url, coverage: `${years[0]}–${years.at(-1)} (annual)`, units: s.unit, retrievedAt: now, license: s.source.license, kind: 'observed' };
     writeManifest(clearUnavailable({ ...m, datasets: [...(m.datasets ?? []).filter((d) => d.id !== entry.id), entry] }, s.id));

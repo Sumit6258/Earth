@@ -87,7 +87,7 @@ test('S-05 scrolling plays the story: the camera flies between chapters, the rec
   await page.evaluate(() => { (window as unknown as { __prevented: number }).__prevented = 0; addEventListener('wheel', (e) => { if (e.defaultPrevented) (window as unknown as { __prevented: number }).__prevented++; }, { passive: true }); });
   const alt0 = (await hook(page).rig()).alt;
   const seen: string[] = [], years: number[] = [];
-  let checkedAir = false, checkedTemp = false, checkedFuture = false, checkedIce = false, checkedForest = false;
+  let checkedAir = false, checkedTemp = false, checkedFuture = false, checkedIce = false, checkedForest = false, checkedOcean = false;
   for (let k = 0; k < 900; k++) {
     await page.mouse.wheel(0, 100);
     await page.waitForTimeout(35);
@@ -116,6 +116,13 @@ test('S-05 scrolling plays the story: the camera flies between chapters, the rec
       await expect(page.locator('#story section[data-chapter="frozen-frontier"] [data-story-line]')).toContainText(/Arctic sea ice in September: [\d.]+ million km²/);
       await expect(page.getByTestId('series-panel-seaice')).toBeVisible();
     }
+    if (s.chapter === 'under-the-ocean' && !checkedOcean && s.progress > 0.9) {
+      checkedOcean = true;
+      const r = await hook(page).rig();
+      expect(Math.abs(r.lon - -150)).toBeLessThan(0.5); expect(r.alt).toBeGreaterThan(11_000_000);   // over the Pacific, high enough to see the ocean whole
+      await expect(page.locator('#story section[data-chapter="under-the-ocean"] [data-story-line]')).toContainText(/Global sea surface temperature: [+−][\d.]+ °C against 1961–1990/);
+      await expect(page.getByTestId('series-panel-ocean')).toBeVisible();
+    }
     if (s.chapter === 'vanishing-green' && !checkedForest && s.progress > 0.9) {
       checkedForest = true;
       await expect(page.locator('#story section[data-chapter="vanishing-green"] [data-story-line]')).toContainText(/World forest area: [\d.]+ million km²/);
@@ -130,8 +137,8 @@ test('S-05 scrolling plays the story: the camera flies between chapters, the rec
     }
     if (s.chapter === 'choice' && s.progress > 0.6) break;
   }
-  expect(seen).toEqual(['living-planet', 'warming-world', 'the-air', 'frozen-frontier', 'vanishing-green', 'future', 'choice']);
-  expect(checkedTemp && checkedAir && checkedIce && checkedForest && checkedFuture).toBe(true);
+  expect(seen).toEqual(['living-planet', 'warming-world', 'the-air', 'vanishing-green', 'under-the-ocean', 'frozen-frontier', 'future', 'choice']);
+  expect(checkedTemp && checkedAir && checkedIce && checkedForest && checkedOcean && checkedFuture).toBe(true);
   expect(years.length, 'the year must actually play through the record').toBeGreaterThan(15);
   expect(years[0], 'the record starts at its first year').toBeLessThan(1900);
   expect(years[years.length - 1], 'and runs to its last').toBeGreaterThan(2015);
@@ -313,7 +320,7 @@ test('L-05 sea ice and forest area: real records as foldable panels, honest outs
   const gate = attachGates(page);
   await page.goto('/?test=1&q=performance', { waitUntil: 'domcontentloaded' });
   await openPanels(page);
-  for (const [id, series, firstYear, re] of [['seaice', 'seaice', 1979, /million km²/], ['forest', 'forest', 1990, /million km²/]] as const) {
+  for (const [id, series, firstYear, re] of [['seaice', 'seaice', 1979, /million km²/], ['forest', 'forest', 1990, /million km²/], ['ocean', 'ocean', 1850, /°C/]] as const) {
     const p = page.getByTestId(`series-panel-${id}`);
     await expect(p).toBeVisible();
     const data = await (await page.request.get(`/data/series-${series}.json`)).json() as { years: number[]; values: number[]; decimals: number };
@@ -324,9 +331,12 @@ test('L-05 sea ice and forest area: real records as foldable panels, honest outs
     expect(await p.getByTestId('kind-badge').getAttribute('data-kind')).toBe('observed');
     await expect(p.getByTestId('legend-units')).toContainText(re);
     expect(await p.getByTestId('source-link').getAttribute('href')).toMatch(/^https:\/\//);
-    await page.getByTestId('timeline-slider').fill(String(firstYear - 5));                        // before the record: say so, claim nothing
-    await expect(p.getByTestId('coverage-note')).toContainText(new RegExp(`before ${firstYear}`));
-    await expect(p.getByTestId('kind-badge')).toBeHidden();
+    const tmin = Number(await page.getByTestId('timeline-slider').getAttribute('min'));
+    if (firstYear - 5 >= tmin) {                                                                    // before the record: say so, claim nothing (the earliest record sets the timeline's start, so it has no 'before')
+      await page.getByTestId('timeline-slider').fill(String(firstYear - 5));
+      await expect(p.getByTestId('coverage-note')).toContainText(new RegExp(`before ${firstYear}`));
+      await expect(p.getByTestId('kind-badge')).toBeHidden();
+    }
     await page.getByTestId('timeline-slider').fill(String(data.years.at(-1)! + 1));               // after it
     await expect(p.getByTestId('coverage-note')).toContainText(/latest year in this record/);
   }

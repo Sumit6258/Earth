@@ -137,7 +137,7 @@
     /* instruments: the data panels appear only in the chapter that is about them */
     html[data-mode=story] #panels, html[data-mode=story] #panels-toggle, html[data-mode=story] #timeline, html[data-mode=story] #panels > aside { display: none; }
     html[data-mode=story] body[data-panel] #panels { display: flex; } html[data-mode=story] body[data-panel] #timeline { display: block; }
-    html[data-mode=story] body[data-panel=temp] #temp, html[data-mode=story] body[data-panel=co2] #co2, html[data-mode=story] body[data-panel=s-seaice] #s-seaice, html[data-mode=story] body[data-panel=s-forest] #s-forest, html[data-mode=story] body[data-panel=future] #future { display: block; }
+    html[data-mode=story] body[data-panel=temp] #temp, html[data-mode=story] body[data-panel=co2] #co2, html[data-mode=story] body[data-panel=s-seaice] #s-seaice, html[data-mode=story] body[data-panel=s-forest] #s-forest, html[data-mode=story] body[data-panel=s-ocean] #s-ocean, html[data-mode=story] body[data-panel=future] #future { display: block; }
     html[data-mode=story] #timeline div, html[data-mode=story] #timeline small, html[data-mode=story] #temp label, html[data-mode=story] #future-pick { display: none; }
     html[data-mode=story] #timeline { pointer-events: none; }
     /* the opening's text belongs to the first chapter; the notice line stays */
@@ -198,17 +198,24 @@
         <p class="line" data-story-line></p>
       </div></div>
     </section>
-    <section class="chapter" data-chapter="frozen-frontier" data-panel="s-seaice" data-title="Frozen frontier" data-cam-lon="-40" data-cam-lat="80" data-cam-alt="5500000" data-years="series:seaice" style="--len: 420vh">
-      <div class="stick"><div>
-        <h2>Frozen frontier</h2>
-        <p>At the top of the world the sea freezes and melts with the seasons. Each September the ice is at its smallest, and satellites measure how much is left.</p>
-        <p class="line" data-story-line></p>
-      </div></div>
-    </section>
     <section class="chapter" data-chapter="vanishing-green" data-panel="s-forest" data-title="Vanishing green" data-cam-lon="-60" data-cam-lat="-3" data-cam-alt="8500000" data-years="series:forest" style="--len: 380vh">
       <div class="stick"><div>
         <h2>Vanishing green</h2>
         <p>The UN Food and Agriculture Organization counts the world’s forest. The figure is net: forest cleared, minus forest that has regrown or been planted.</p>
+        <p class="line" data-story-line></p>
+      </div></div>
+    </section>
+    <section class="chapter" data-chapter="under-the-ocean" data-panel="s-ocean" data-title="Under the ocean" data-cam-lon="-150" data-cam-lat="5" data-cam-alt="12000000" data-years="series:ocean" style="--len: 420vh">
+      <div class="stick"><div>
+        <h2>Under the ocean</h2>
+        <p>Ships, and later buoys, have measured the temperature of the sea surface since 1850. The Met Office Hadley Centre combines them into one global record. The early years have large gaps.</p>
+        <p class="line" data-story-line></p>
+      </div></div>
+    </section>
+    <section class="chapter" data-chapter="frozen-frontier" data-panel="s-seaice" data-title="Frozen frontier" data-cam-lon="-40" data-cam-lat="80" data-cam-alt="5500000" data-years="series:seaice" style="--len: 420vh">
+      <div class="stick"><div>
+        <h2>Frozen frontier</h2>
+        <p>At the top of the world the sea freezes and melts with the seasons. Each September the ice is at its smallest, and satellites measure how much is left.</p>
         <p class="line" data-story-line></p>
       </div></div>
     </section>

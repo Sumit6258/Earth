@@ -19,7 +19,7 @@ function initPanelsToggle() {
 }
 
 /** Year-by-year records: each becomes a panel, and a story chapter if (and only if) its data really loaded. */
-export const SERIES_PANELS = [{ id: 'seaice', title: 'Arctic sea ice · NSIDC' }, { id: 'forest', title: 'World forest area · FAO' }];
+export const SERIES_PANELS = [{ id: 'forest', title: 'World forest area · FAO' }, { id: 'ocean', title: 'Sea surface temperature · Met Office' }, { id: 'seaice', title: 'Arctic sea ice · NSIDC' }];
 
 export interface DataPanels { time: TimeStore; co2: Co2Data | null; gistemp: Gistemp | null; ar6: Ar6Data | null; series: Record<string, SeriesData>; observedMax: number | null; yearRange: [number, number] | null }
 

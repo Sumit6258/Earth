@@ -10,7 +10,7 @@ async function open(page: Page, q = '') {
 const chapter = (p: Page) => p.evaluate(() => (window as unknown as { __EARTH__: E }).__EARTH__.story()!.chapter);
 async function goChapter(page: Page, id: string) {
   // a chapter whose data did not load is deliberately not in the story; only the build with failed series may skip it
-  if (process.env.EARTH_DATA_MODE === 'noseries' && ['frozen-frontier', 'vanishing-green'].includes(id)) return;
+  if (process.env.EARTH_DATA_MODE === 'noseries' && ['frozen-frontier', 'vanishing-green', 'under-the-ocean'].includes(id)) return;
   await page.evaluate((c) => document.querySelector(`#story section[data-chapter="${c}"]`)!.scrollIntoView(), id);
   await expect.poll(() => chapter(page), { timeout: 30_000 }).toBe(id);
   await page.evaluate(() => window.scrollBy(0, 1)); await page.waitForTimeout(150);
@@ -39,8 +39,9 @@ test('P-01 no sideways scroll, and every control is big enough, in every state o
   await check('story, opening');
   await goChapter(page, 'warming-world'); await check('story, warming world');
   await goChapter(page, 'the-air'); await check('story, the air');
-  await goChapter(page, 'frozen-frontier'); await check('story, frozen frontier');
   await goChapter(page, 'vanishing-green'); await check('story, vanishing green');
+  await goChapter(page, 'under-the-ocean'); await check('story, under the ocean');
+  await goChapter(page, 'frozen-frontier'); await check('story, frozen frontier');
   await goChapter(page, 'future'); await check('story, futures');
   await goChapter(page, 'choice'); await check('story, ending');
   await page.getByTestId('share').click(); await check('share popover open'); await page.keyboard.press('Escape');
@@ -158,7 +159,7 @@ test('P-05 text contrast: every visible text is at least 4.5:1 (3:1 when large),
   });
   void lum;
   expect(await failing(), 'opening').toEqual([]);
-  for (const c of ['warming-world', 'the-air', 'frozen-frontier', 'vanishing-green', 'future', 'choice']) { await goChapter(page, c); expect(await failing(), c).toEqual([]); }
+  for (const c of ['warming-world', 'the-air', 'vanishing-green', 'under-the-ocean', 'frozen-frontier', 'future', 'choice']) { await goChapter(page, c); expect(await failing(), c).toEqual([]); }
   await page.getByTestId('share').click(); expect(await failing(), 'share box').toEqual([]); await page.keyboard.press('Escape');
   await explore(page); expect(await failing(), 'free exploration').toEqual([]);
   await page.locator('#sources summary').click(); expect(await failing(), 'sources table').toEqual([]);
@@ -175,7 +176,7 @@ test('P-06 the self-check walks the story on this device, verifies every chapter
   await expect(page.getByTestId('diag-out')).toBeVisible({ timeout: 120_000 });
   const report = await page.getByTestId('diag-out').inputValue();
   expect(report).toMatch(/^EARTH self-check · \d+ of \d+ checks passed/);
-  for (const id of ['living-planet', 'warming-world', 'the-air', 'frozen-frontier', 'vanishing-green', 'future', 'choice']) expect(report, id).toMatch(new RegExp(`✔ ${id}`));
+  for (const id of ['living-planet', 'warming-world', 'the-air', 'vanishing-green', 'under-the-ocean', 'frozen-frontier', 'future', 'choice']) expect(report, id).toMatch(new RegExp(`✔ ${id}`));
   expect(report, 'no failed check').not.toContain('✘');
   const w = /warming-world.*year (\d{4}) → (\d{4})/.exec(report);                 // the warming chapter really played the record (sampled at 25% and 92% of the chapter)
   expect(w, 'the warming chapter reports its years').not.toBeNull();

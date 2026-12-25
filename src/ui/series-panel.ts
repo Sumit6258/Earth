@@ -1,4 +1,4 @@
-import { loadSeries, seriesAt, seriesChart, type SeriesData } from '../data/series';
+import { loadSeries, seriesAt, seriesChart, fmt, type SeriesData } from '../data/series';
 import type { ManifestLike } from '../data/manifest';
 import type { TimeStore } from '../app/time';
 import { foldable } from './panel-fold';
@@ -38,7 +38,7 @@ export async function initSeriesPanel(cfg: SeriesCfg, mf: ManifestLike, time: Ti
   svg.setAttribute('aria-label', `${data.label}, ${data.years[0]} to ${data.years[data.years.length - 1]}, in ${data.unit}`);
   svg.append(svgEl('path', { d: c.path, fill: 'none', stroke: '#c3cace', 'stroke-width': 1.4 }));
   const dot = svgEl('circle', { r: 3.6, fill: '#e08a2e' }); svg.append(dot);
-  q('.s-units').textContent = `${data.label}, ${data.unit}`;
+  q('.s-units').textContent = `${data.label}, ${data.unit}${data.baseline ? `, anomaly against ${data.baseline}` : ''}`;
   q('.s-method').textContent = data.note;
   const a = q<HTMLAnchorElement>('.s-src'); a.href = data.source.url; a.textContent = data.source.name;
 
@@ -48,7 +48,7 @@ export async function initSeriesPanel(cfg: SeriesCfg, mf: ManifestLike, time: Ti
     q<HTMLElement>('.s-kind').hidden = r.kind !== 'observed';
     q<HTMLElement>('.s-note').hidden = r.kind === 'observed';
     if (r.kind === 'observed') {
-      q('.s-val').textContent = `${r.value.toFixed(data.decimals)} ${data.unit}`;
+      q('.s-val').textContent = `${fmt(data, r.value)} ${data.unit}${data.baseline ? ` vs ${data.baseline}` : ''}`;
       dot.setAttribute('cx', String(c.x(year))); dot.setAttribute('cy', String(c.y(r.value))); dot.removeAttribute('visibility');
     } else {
       q('.s-val').textContent = 'no measurement';

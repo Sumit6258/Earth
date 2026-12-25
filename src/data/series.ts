@@ -1,5 +1,7 @@
 export interface SeriesData {
   id: string; title: string; label: string; unit: string; decimals: number; extreme: 'min' | 'max' | null; note: string;
+  /** anomalies: show a sign and the baseline they are measured against */
+  signed?: boolean; baseline?: string;
   years: number[]; values: number[]; retrievedAt: string;
   source: { name: string; url: string; citation: string; license: string; file?: string };
 }
@@ -16,6 +18,8 @@ export async function loadSeries(id: string): Promise<SeriesData> {
 }
 
 const signed = (v: number, d: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`;
+/** A value as people read it: anomalies carry their sign. */
+export const fmt = (s: SeriesData, v: number) => (s.signed ? signed(v, s.decimals) : v.toFixed(s.decimals));
 
 /** What the record says about a year, or an honest reason it says nothing. `record` is the extreme up to and including that year (no spoilers). */
 export function seriesAt(s: SeriesData, year: number): SeriesReading {
@@ -32,12 +36,12 @@ export function seriesAt(s: SeriesData, year: number): SeriesReading {
 export function seriesLine(s: SeriesData, year: number): string {
   const r = seriesAt(s, year);
   if (r.kind === 'none') return `${year}: ${r.reason}`;
-  const d = s.decimals;
-  let line = `${year}: ${s.label}: ${r.value.toFixed(d)} ${s.unit}`;
-  line += year === r.firstYear ? ', the first year of the record.' : `, ${signed(r.sinceFirst, d)} ${s.unit} since ${r.firstYear}.`;
+  let line = `${year}: ${s.label}: ${fmt(s, r.value)} ${s.unit}`;
+  if (s.baseline) line += ` against ${s.baseline}.`;                                   // an anomaly already says how far it is from normal
+  else line += year === r.firstYear ? ', the first year of the record.' : `, ${signed(r.sinceFirst, s.decimals)} ${s.unit} since ${r.firstYear}.`;
   if (r.record && s.extreme) {
     const word = s.extreme === 'min' ? 'Lowest' : 'Highest';
-    line += r.record.year === year ? ` The ${word.toLowerCase()} so far.` : ` ${word} so far: ${r.record.year} (${r.record.value.toFixed(d)} ${s.unit}).`;
+    line += r.record.year === year ? ` The ${word.toLowerCase()} so far.` : ` ${word} so far: ${r.record.year} (${fmt(s, r.record.value)} ${s.unit}).`;
   }
   return line;
 }
